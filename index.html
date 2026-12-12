@@ -4903,12 +4903,12 @@
               <h2 class="card-title">حساب کاربری و همگام‌سازی ابری</h2>
               <span id="sync-last-time" class="card-subtitle">همگام‌سازی خودکار بین موبایل و کامپیوتر</span>
             </div>
-            <span id="sync-status-badge" class="badge" style="background: var(--surface-2); color: var(--text-muted);">مهمان (آفلاین)</span>
+            <span id="sync-status-badge" class="badge" style="background: var(--surface-2); color: var(--text-muted);">بدون حساب (محلی)</span>
           </div>
 
           <div id="auth-logged-out-box" style="display:flex; flex-direction:column; gap:10px;">
             <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6;">
-              با ساخت حساب کاربری یا ورود، برنامه‌ریزی‌ها و یادداشت‌های شما به‌صورت رمزنگاری‌شده و اختصاصی در ابر ذخیره می‌شوند تا روی موبایل و لپ‌تاپ به آن‌ها دسترسی داشته باشید.
+              با ساخت حساب کاربری یا ورود، برنامه‌ریزی‌ها و یادداشت‌های شما در ابر ذخیره می‌شوند تا روی موبایل و لپ‌تاپ به آن‌ها دسترسی داشته باشید.
             </p>
             <div class="field">
               <label class="field-label" for="auth-email">ایمیل</label>
@@ -6065,7 +6065,7 @@ create policy "allow_agah_sync" on public.agah_sync
         if (m.includes('invalid login credentials')) return 'ایمیل یا رمز عبور اشتباه است.';
         if (m.includes('user already registered') || m.includes('already been registered')) return 'این ایمیل قبلاً ثبت‌نام شده است؛ از دکمه ورود استفاده کنید.';
         if (m.includes('at least 6 characters')) return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
-        if (m.includes('email not confirmed')) return 'لطفاً ابتدا ایمیل تأیید ارسال‌شده را تایید کنید.';
+        if (m.includes('email not confirmed')) return 'ایمیل شما هنوز تأیید نشده است. در پنل Supabase بخش Authentication → Providers → Email گزینه Confirm email را خاموش کنید یا روی لینک ایمیل بزنید.';
         if (m.includes('unable to validate email') || m.includes('invalid email')) return 'فرمت ایمیل واردشده معتبر نیست.';
         if (m.includes('rate limit')) return 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.';
         return msg || 'خطا در ارتباط با سرور';
@@ -6083,6 +6083,33 @@ create policy "allow_agah_sync" on public.agah_sync
         el.textContent = msg;
         el.style.background = isError ? 'var(--danger-soft)' : 'var(--success-soft)';
         el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+      }
+
+      async function consumeAuthRedirectHash() {
+        try {
+          const hash = window.location.hash || '';
+          if (!hash.includes('access_token=')) return;
+          const params = new URLSearchParams(hash.replace(/^#/, ''));
+          const accessToken = params.get('access_token');
+          const refreshToken = params.get('refresh_token') || '';
+          const expiresIn = Number(params.get('expires_in') || 3600);
+          if (!accessToken) return;
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/user`, {
+            headers: buildSupabaseHeaders(accessToken),
+          });
+          if (!res.ok) return;
+          const user = await res.json();
+          if (user && user.id) {
+            saveAuthSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+              expires_at: Math.floor(Date.now() / 1000) + expiresIn,
+              user,
+            });
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+            showToast('ایمیل تأیید شد و وارد حساب شدید');
+          }
+        } catch {}
       }
 
       async function ensureValidAuthSession() {
@@ -6184,7 +6211,7 @@ create policy "allow_agah_sync" on public.agah_sync
 
         if (badge) {
           if (!cfg.enabled) {
-            badge.textContent = 'مهمان (آفلاین)';
+            badge.textContent = 'بدون حساب (محلی)';
             badge.style.background = 'var(--surface-2)';
             badge.style.color = 'var(--text-muted)';
           } else if (syncLastError) {
@@ -6192,7 +6219,7 @@ create policy "allow_agah_sync" on public.agah_sync
             badge.style.background = 'var(--danger-soft)';
             badge.style.color = 'var(--danger)';
           } else if (!navigator.onLine) {
-            badge.textContent = 'آفلاین';
+            badge.textContent = 'بدون اینترنت';
             badge.style.background = 'var(--warning-soft)';
             badge.style.color = 'var(--warning)';
           } else if (syncInFlight) {
@@ -6220,7 +6247,6 @@ create policy "allow_agah_sync" on public.agah_sync
           }
         }
       }
-
       function buildSnapshot(ts) {
         return {
           schemaVersion: SCHEMA_VERSION,
@@ -6355,8 +6381,10 @@ create policy "allow_agah_sync" on public.agah_sync
         if (loginBtn) loginBtn.disabled = true;
         if (signupBtn) signupBtn.disabled = true;
         try {
+          const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+          const redirectTo = isHttp ? (location.origin + location.pathname) : undefined;
           const endpoint = mode === 'signup'
-            ? `${PUBLIC_SUPABASE_URL}/auth/v1/signup`
+            ? `${PUBLIC_SUPABASE_URL}/auth/v1/signup${redirectTo ? '?redirect_to=' + encodeURIComponent(redirectTo) : ''}`
             : `${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`;
           const res = await fetch(endpoint, {
             method: 'POST',
@@ -6370,7 +6398,7 @@ create policy "allow_agah_sync" on public.agah_sync
             return;
           }
           if (!data.access_token || !data.user) {
-            showAuthFeedback('ثبت‌نام انجام شد! لطفاً ایمیل خود را بررسی و لینک تأیید را بزنید.', false);
+            showAuthFeedback('ثبت‌نام انجام شد! لینک تأیید به ایمیلتان ارسال شد.', false);
             return;
           }
           const session = {
@@ -6390,7 +6418,7 @@ create policy "allow_agah_sync" on public.agah_sync
           showToast(mode === 'signup' ? 'حساب کاربری ساخته شد و متصل شدید' : 'وارد حساب کاربری شدید');
           await syncWithSupabase(true);
         } catch (e) {
-          showAuthFeedback('خطا در اتصال به سرور؛ اینترنت خود را بررسی کنید.');
+          showAuthFeedback('خطا در اتصال به سرور؛ اینترنت/فیلترشکن را بررسی کنید.');
         } finally {
           if (loginBtn) loginBtn.disabled = false;
           if (signupBtn) signupBtn.disabled = false;
@@ -6404,7 +6432,6 @@ create policy "allow_agah_sync" on public.agah_sync
         showAuthFeedback('');
         showToast('از حساب کاربری خارج شدید');
       }
-
       async function persistState(skipCloudPush = false) {
         const nowIso = new Date().toISOString();
         const snapshot = buildSnapshot(nowIso);
@@ -9611,6 +9638,7 @@ create policy "allow_agah_sync" on public.agah_sync
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
+        await consumeAuthRedirectHash();
         syncWithSupabase(false);
         window.addEventListener('online', () => syncWithSupabase(false));
         document.addEventListener('visibilitychange', () => {
