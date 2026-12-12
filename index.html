@@ -7,10 +7,17 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="پلنر آگاه">
-    <title>پلنر آگاه | AGAH PLANNER</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="description" content="پلنر آگاه (Agah Planner) — وب‌اپلیکیشن رایگان برنامه‌ریزی روزانه، مدیریت کارها، ردیاب عادت‌ها، یادداشت‌ها و تایمر تمرکز با تقویم شمسی و قمری." />
+  <meta name="keywords" content="پلنر آگاه, پلنر آگا, Agah Planner, برنامه‌ریز روزانه, مدیریت زمان, تقویم شمسی, ردیاب عادت, تایمر تمرکز" />
+  <meta name="google-site-verification" content="9HsqFclz31O9vOGbNJzMYpo2xnv4Czg9xQpMvjH32Rw" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="پلنر آگاه | AGAH PLANNER" />
+  <meta property="og:description" content="برنامه‌ریزی روزانه، مدیریت کارها، عادت‌ها و تایمر تمرکز با تقویم شمسی — رایگان و قابل نصب روی موبایل." />
+  <title>پلنر آگاه | AGAH PLANNER</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --bg: #f6f7f9;
@@ -1045,6 +1052,51 @@
     }
     .spotlight-reveal {
       animation: spotlightReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Header Occasion Tab Strip */
+    .header-occ-tab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .header-occ-tab:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .header-occ-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+    .header-occ-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-occ-text.is-empty {
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
     /* Compact Single-Row Header (Logo Right + Date & Clock Left) */
@@ -4142,6 +4194,7 @@
       color: var(--accent-text) !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
+
   </style>
 </head>
 <body>
@@ -4184,6 +4237,11 @@
           </div>
           <div class="ed-clock-wrap"><span id="live-clock" class="ed-clock" dir="ltr">--:--</span><span class="ed-clock-dot" aria-hidden="true"></span></div>
         </div>
+      </div>
+      <div id="header-occ-tab" class="header-occ-tab" role="button" tabindex="0" title="مشاهده در تقویم">
+        <span class="header-occ-pill">مناسبت روز</span>
+        <span id="header-occ-text" class="header-occ-text is-empty">---</span>
+        <span style="color:var(--text-muted); font-size:12px; flex-shrink:0;">‹</span>
       </div>
     </header>
 
@@ -6717,6 +6775,23 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('header-date-main').textContent = p ? `${toPersianDigits(p.jd)} ${JALALI_MONTHS[p.jm - 1]}` : formatJalaliFull(sel);
         const wdName = JALALI_WEEKDAYS[getWeekdayFromJalaliKey(sel)] || '';
         document.getElementById('header-date-sub').textContent = sel === today ? `${wdName} • امروز` : wdName;
+        const occEl = document.getElementById('header-occ-text');
+        if (occEl && p) {
+          const jKey = `${pad2(p.jm)}-${pad2(p.jd)}`;
+          const gSel = toGregorian(p.jy, p.jm, p.jd);
+          const hSel = getHijriPartsFromGreg(gSel.gy, gSel.gm, gSel.gd);
+          const hKey = `${pad2(hSel.hm)}-${pad2(hSel.hd)}`;
+          const occs = [];
+          if (JALALI_OCCASIONS[jKey]) occs.push(JALALI_OCCASIONS[jKey]);
+          if (HIJRI_OCCASIONS[hKey]) occs.push(HIJRI_OCCASIONS[hKey]);
+          if (occs.length) {
+            occEl.textContent = occs.join(' • ');
+            occEl.classList.remove('is-empty');
+          } else {
+            occEl.textContent = 'مناسبت رسمی خاصی ثبت نشده است';
+            occEl.classList.add('is-empty');
+          }
+        }
       }
 
       function getPersianGreeting() {
@@ -8567,6 +8642,12 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('open-settings-btn')?.addEventListener('click', () => switchView('settings'));
         document.getElementById('open-reports-btn')?.addEventListener('click', () => switchView('reports'));
         document.getElementById('open-notes-btn')?.addEventListener('click', () => { renderNotes(); switchView('notes'); });
+        document.getElementById('header-occ-tab')?.addEventListener('click', () => {
+          const p = parseJalaliKey(state.ui.selectedDate);
+          if (p) { state.ui.calViewYear = p.jy; state.ui.calViewMonth = p.jm; }
+          switchView('calendar');
+          renderCalendarModal();
+        });
         document.getElementById('notes-back-btn')?.addEventListener('click', () => switchView('dashboard'));
         document.getElementById('note-editor-back-btn')?.addEventListener('click', () => { renderNotes(); switchView('notes'); });
         document.getElementById('notes-add-top-btn')?.addEventListener('click', () => openNoteModal(null));
