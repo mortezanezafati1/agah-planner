@@ -4900,32 +4900,41 @@
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
           <div class="card-header" style="margin-bottom:0;">
             <div>
-              <h2 class="card-title">همگام‌سازی خودکار ابری (Supabase)</h2>
-              <span id="sync-last-time" class="card-subtitle">بین موبایل و کامپیوتر به‌صورت خودکار</span>
+              <h2 class="card-title">حساب کاربری و همگام‌سازی ابری</h2>
+              <span id="sync-last-time" class="card-subtitle">همگام‌سازی خودکار بین موبایل و کامپیوتر</span>
             </div>
-            <span id="sync-status-badge" class="badge" style="background: var(--surface-2); color: var(--text-muted);">غیرفعال</span>
+            <span id="sync-status-badge" class="badge" style="background: var(--surface-2); color: var(--text-muted);">مهمان (آفلاین)</span>
           </div>
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600;">
-            <input id="sync-enabled" type="checkbox">
-            فعال‌سازی همگام‌سازی خودکار بین دستگاه‌ها
-          </label>
-          <div class="field">
-            <label class="field-label" for="sync-url">Project URL (آدرس پروژه Supabase)</label>
-            <input id="sync-url" type="url" class="input" dir="ltr" placeholder="https://xxxx.supabase.co">
+
+          <div id="auth-logged-out-box" style="display:flex; flex-direction:column; gap:10px;">
+            <p style="font-size:12.5px; color:var(--text-muted); line-height:1.6;">
+              با ساخت حساب کاربری یا ورود، برنامه‌ریزی‌ها و یادداشت‌های شما به‌صورت رمزنگاری‌شده و اختصاصی در ابر ذخیره می‌شوند تا روی موبایل و لپ‌تاپ به آن‌ها دسترسی داشته باشید.
+            </p>
+            <div class="field">
+              <label class="field-label" for="auth-email">ایمیل</label>
+              <input id="auth-email" type="email" class="input" dir="ltr" placeholder="name@example.com" autocomplete="email">
+            </div>
+            <div class="field">
+              <label class="field-label" for="auth-password">رمز عبور (حداقل ۶ کاراکتر)</label>
+              <input id="auth-password" type="password" class="input" dir="ltr" placeholder="••••••" autocomplete="current-password">
+            </div>
+            <div id="auth-feedback" style="display:none; font-size:12px; font-weight:700; padding:8px 10px; border-radius:10px;"></div>
+            <div class="grid-2">
+              <button id="auth-login-btn" type="button" class="btn btn-primary">ورود به حساب</button>
+              <button id="auth-signup-btn" type="button" class="btn btn-secondary">ساخت حساب جدید</button>
+            </div>
           </div>
-          <div class="field">
-            <label class="field-label" for="sync-anon-key">Publishable / Anon Key (کلید عمومی)</label>
-            <input id="sync-anon-key" type="password" class="input" dir="ltr" placeholder="eyJhbGciOi...">
+
+          <div id="auth-logged-in-box" style="display:none; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);">
+              <span style="font-size:12px; color:var(--text-muted); font-weight:700;">حساب فعال:</span>
+              <span id="auth-user-email" style="font-size:12.5px; font-weight:800; color:var(--text); direction:ltr;"></span>
+            </div>
+            <div class="grid-2">
+              <button id="sync-now-btn" type="button" class="btn btn-primary">همگام‌سازی الان</button>
+              <button id="auth-logout-btn" type="button" class="btn btn-secondary">خروج از حساب</button>
+            </div>
           </div>
-          <div class="field">
-            <label class="field-label" for="sync-key">کد همگام‌سازی شخصی (در هر دو دستگاه یکسان باشد)</label>
-            <input id="sync-key" type="text" class="input" dir="ltr" placeholder="مثلاً: my-agah-secret-2026">
-          </div>
-          <div class="grid-2">
-            <button id="sync-save-btn" type="button" class="btn btn-primary">ذخیره و اتصال</button>
-            <button id="sync-now-btn" type="button" class="btn btn-secondary">همگام‌سازی الان</button>
-          </div>
-          <button id="sync-copy-sql-btn" type="button" class="btn btn-secondary btn-sm">کپی دستور SQL ساخت جدول</button>
         </div>
 
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
@@ -6021,46 +6030,161 @@ create policy "allow_agah_sync" on public.agah_sync
       let syncInFlight = false;
       let syncLastError = '';
 
-      function buildSupabaseHeaders(key, extra = {}) {
-        const h = { 'apikey': key, ...extra };
-        if (key && key.startsWith('eyJ')) {
-          h['Authorization'] = `Bearer ${key}`;
+      const PUBLIC_SUPABASE_URL = 'https://tfdqrfjrrzokeaioqklw.supabase.co';
+      const PUBLIC_SUPABASE_KEY = 'sb_publishable_2ApJVWy9wD-IIbNyoM8NKw_UMSyQTfs';
+      const AUTH_SESSION_KEY = 'agah_auth_session_v1';
+
+      function getAuthSession() {
+        try {
+          const raw = localStorage.getItem(AUTH_SESSION_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.access_token && parsed.user && parsed.user.id) return parsed;
+        } catch {}
+        return null;
+      }
+
+      function saveAuthSession(session) {
+        try {
+          if (session) localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+          else localStorage.removeItem(AUTH_SESSION_KEY);
+        } catch {}
+        updateSyncStatusUI();
+      }
+
+      function buildSupabaseHeaders(accessToken, extra = {}) {
+        const h = { 'apikey': PUBLIC_SUPABASE_KEY, ...extra };
+        if (accessToken) {
+          h['Authorization'] = `Bearer ${accessToken}`;
         }
         return h;
       }
 
+      function translateAuthError(msg) {
+        const m = String(msg || '').toLowerCase();
+        if (m.includes('invalid login credentials')) return 'ایمیل یا رمز عبور اشتباه است.';
+        if (m.includes('user already registered') || m.includes('already been registered')) return 'این ایمیل قبلاً ثبت‌نام شده است؛ از دکمه ورود استفاده کنید.';
+        if (m.includes('at least 6 characters')) return 'رمز عبور باید حداقل ۶ کاراکتر باشد.';
+        if (m.includes('email not confirmed')) return 'لطفاً ابتدا ایمیل تأیید ارسال‌شده را تایید کنید.';
+        if (m.includes('unable to validate email') || m.includes('invalid email')) return 'فرمت ایمیل واردشده معتبر نیست.';
+        if (m.includes('rate limit')) return 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.';
+        return msg || 'خطا در ارتباط با سرور';
+      }
+
+      function showAuthFeedback(msg, isError = true) {
+        const el = document.getElementById('auth-feedback');
+        if (!el) return;
+        if (!msg) {
+          el.style.display = 'none';
+          el.textContent = '';
+          return;
+        }
+        el.style.display = 'block';
+        el.textContent = msg;
+        el.style.background = isError ? 'var(--danger-soft)' : 'var(--success-soft)';
+        el.style.color = isError ? 'var(--danger)' : 'var(--success)';
+      }
+
+      async function ensureValidAuthSession() {
+        const session = getAuthSession();
+        if (!session) return null;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const exp = Number(session.expires_at || 0);
+        if (!exp || exp - nowSec > 90) return session;
+        if (!session.refresh_token) return session;
+        try {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+            method: 'POST',
+            headers: buildSupabaseHeaders('', { 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ refresh_token: session.refresh_token }),
+          });
+          if (!res.ok) {
+            if (res.status === 400 || res.status === 401) {
+              saveAuthSession(null);
+              syncLastError = 'نشست کاربری منقضی شد؛ دوباره وارد شوید';
+              updateSyncStatusUI();
+              return null;
+            }
+            return session;
+          }
+          const data = await res.json();
+          if (data && data.access_token && data.user) {
+            const next = {
+              access_token: data.access_token,
+              refresh_token: data.refresh_token || session.refresh_token,
+              expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600)),
+              user: data.user,
+            };
+            saveAuthSession(next);
+            return next;
+          }
+        } catch {}
+        return session;
+      }
+
       function getSyncConfig() {
+        const session = getAuthSession();
         try {
           const raw = localStorage.getItem(SUPABASE_CFG_KEY);
           const parsed = raw ? JSON.parse(raw) : {};
           return {
-            enabled: Boolean(parsed.enabled),
-            url: String(parsed.url || '').trim().replace(/\/+$/, ''),
-            anonKey: String(parsed.anonKey || '').trim(),
-            syncKey: String(parsed.syncKey || '').trim(),
+            enabled: Boolean(session && session.user && session.user.id),
+            url: PUBLIC_SUPABASE_URL,
+            anonKey: PUBLIC_SUPABASE_KEY,
+            userId: session?.user?.id || '',
+            userEmail: session?.user?.email || '',
             lastSyncedAt: parsed.lastSyncedAt || '',
             localUpdatedAt: parsed.localUpdatedAt || '',
             pendingPush: Boolean(parsed.pendingPush),
           };
         } catch (e) {
-          return { enabled: false, url: '', anonKey: '', syncKey: '', lastSyncedAt: '', localUpdatedAt: '', pendingPush: false };
+          return {
+            enabled: Boolean(session && session.user && session.user.id),
+            url: PUBLIC_SUPABASE_URL,
+            anonKey: PUBLIC_SUPABASE_KEY,
+            userId: session?.user?.id || '',
+            userEmail: session?.user?.email || '',
+            lastSyncedAt: '',
+            localUpdatedAt: '',
+            pendingPush: false,
+          };
         }
       }
 
       function saveSyncConfig(patch) {
-        const next = { ...getSyncConfig(), ...patch };
+        let prev = {};
+        try {
+          const raw = localStorage.getItem(SUPABASE_CFG_KEY);
+          prev = raw ? JSON.parse(raw) : {};
+        } catch {}
+        const next = { ...prev, ...patch };
         try { localStorage.setItem(SUPABASE_CFG_KEY, JSON.stringify(next)); } catch (e) {}
         updateSyncStatusUI();
-        return next;
+        return getSyncConfig();
       }
 
       function updateSyncStatusUI(customMsg) {
         const cfg = getSyncConfig();
         const badge = document.getElementById('sync-status-badge');
         const sub = document.getElementById('sync-last-time');
+        const outBox = document.getElementById('auth-logged-out-box');
+        const inBox = document.getElementById('auth-logged-in-box');
+        const emailEl = document.getElementById('auth-user-email');
+
+        if (outBox && inBox) {
+          if (cfg.enabled) {
+            outBox.style.display = 'none';
+            inBox.style.display = 'flex';
+            if (emailEl) emailEl.textContent = cfg.userEmail || '';
+          } else {
+            outBox.style.display = 'flex';
+            inBox.style.display = 'none';
+          }
+        }
+
         if (badge) {
           if (!cfg.enabled) {
-            badge.textContent = 'غیرفعال';
+            badge.textContent = 'مهمان (آفلاین)';
             badge.style.background = 'var(--surface-2)';
             badge.style.color = 'var(--text-muted)';
           } else if (syncLastError) {
@@ -6087,15 +6211,13 @@ create policy "allow_agah_sync" on public.agah_sync
         }
         if (sub) {
           if (customMsg) sub.textContent = customMsg;
+          else if (!cfg.enabled) sub.textContent = 'همگام‌سازی خودکار بین موبایل و کامپیوتر';
           else if (cfg.lastSyncedAt) {
             const d = new Date(cfg.lastSyncedAt);
             sub.textContent = `آخرین همگام‌سازی: ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
           } else {
-            sub.textContent = 'بین موبایل و کامپیوتر به‌صورت خودکار';
+            sub.textContent = 'متصل به حساب کاربری';
           }
-        }
-        if (pill && cfg.enabled) {
-          pill.textContent = cfg.pendingPush ? 'در انتظار سینک' : 'سینک ابری فعال';
         }
       }
 
@@ -6121,20 +6243,20 @@ create policy "allow_agah_sync" on public.agah_sync
       }
 
       async function supabasePushSnapshot(snapshot) {
-        const cfg = getSyncConfig();
-        if (!cfg.enabled || !cfg.url || !cfg.anonKey || !cfg.syncKey) return false;
+        const session = await ensureValidAuthSession();
+        if (!session) return false;
         if (!navigator.onLine) { saveSyncConfig({ pendingPush: true }); return false; }
         syncInFlight = true;
         updateSyncStatusUI();
         try {
-          const res = await fetch(`${cfg.url}/rest/v1/agah_sync?on_conflict=sync_key`, {
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/user_planner_data?on_conflict=user_id`, {
             method: 'POST',
-            headers: buildSupabaseHeaders(cfg.anonKey, {
+            headers: buildSupabaseHeaders(session.access_token, {
               'Content-Type': 'application/json',
               'Prefer': 'resolution=merge-duplicates,return=minimal',
             }),
             body: JSON.stringify({
-              sync_key: cfg.syncKey,
+              user_id: session.user.id,
               payload: snapshot,
               updated_at: snapshot.updatedAt,
             }),
@@ -6157,8 +6279,9 @@ create policy "allow_agah_sync" on public.agah_sync
       }
 
       async function syncWithSupabase(manual = false) {
+        const session = await ensureValidAuthSession();
+        if (!session) return;
         const cfg = getSyncConfig();
-        if (!cfg.enabled || !cfg.url || !cfg.anonKey || !cfg.syncKey) return;
         if (!navigator.onLine || syncInFlight) {
           if (manual && !navigator.onLine) showToast('اینترنت متصل نیست');
           return;
@@ -6166,8 +6289,8 @@ create policy "allow_agah_sync" on public.agah_sync
         syncInFlight = true;
         updateSyncStatusUI();
         try {
-          const res = await fetch(`${cfg.url}/rest/v1/agah_sync?sync_key=eq.${encodeURIComponent(cfg.syncKey)}&select=payload,updated_at`, {
-            headers: buildSupabaseHeaders(cfg.anonKey),
+          const res = await fetch(`${PUBLIC_SUPABASE_URL}/rest/v1/user_planner_data?user_id=eq.${encodeURIComponent(session.user.id)}&select=payload,updated_at`, {
+            headers: buildSupabaseHeaders(session.access_token),
           });
           if (!res.ok) {
             const errTxt = await res.text().catch(() => '');
@@ -6182,14 +6305,14 @@ create policy "allow_agah_sync" on public.agah_sync
           if (!remote || !remote.payload) {
             const snap = buildSnapshot(cfg.localUpdatedAt || new Date().toISOString());
             await supabasePushSnapshot(snap);
-            if (manual) showToast('اطلاعات این دستگاه در ابر ذخیره شد');
+            if (manual) showToast('اطلاعات این دستگاه در حساب شما ذخیره شد');
             return;
           }
 
           const remoteTs = Date.parse(remote.updated_at || remote.payload.updatedAt || 0) || 0;
           if (cfg.pendingPush && localTs >= remoteTs) {
             await supabasePushSnapshot(buildSnapshot(cfg.localUpdatedAt || new Date().toISOString()));
-            if (manual) showToast('تغییرات آفلاین به ابر ارسال شد');
+            if (manual) showToast('تغییرات آفلاین به حساب شما ارسال شد');
           } else if (remoteTs > localTs + 500) {
             const keepUi = { ...state.ui };
             const migrated = migrateData(remote.payload);
@@ -6200,17 +6323,86 @@ create policy "allow_agah_sync" on public.agah_sync
             await persistState(true);
             applyTheme();
             renderAll();
-            if (manual) showToast('اطلاعات جدید از ابر دریافت و همگام شد');
+            if (manual) showToast('اطلاعات حساب کاربری دریافت شد');
           } else {
             saveSyncConfig({ lastSyncedAt: new Date().toISOString(), pendingPush: false });
-            if (manual) showToast('همه‌چیز همگام و به‌روز است');
+            if (manual) showToast('اطلاعات با ابر کاملاً همگام است');
           }
         } catch (e) {
           syncInFlight = false;
           syncLastError = e && e.message ? e.message : 'Network error';
-          updateSyncStatusUI(`خطای اتصال: ${syncLastError}`);
-          if (manual) showToast(`خطا در اتصال: ${syncLastError}`);
+          updateSyncStatusUI(`خطای همگام‌سازی: ${syncLastError}`);
+          if (manual) showToast('خطا در همگام‌سازی ابری');
         }
+      }
+
+      async function handleAuthSubmit(mode) {
+        const emailEl = document.getElementById('auth-email');
+        const passEl = document.getElementById('auth-password');
+        const email = (emailEl?.value || '').trim();
+        const password = passEl?.value || '';
+        showAuthFeedback('');
+        if (!email || !email.includes('@')) {
+          showAuthFeedback('لطفاً یک ایمیل معتبر وارد کنید.');
+          return;
+        }
+        if (password.length < 6) {
+          showAuthFeedback('رمز عبور باید حداقل ۶ کاراکتر باشد.');
+          return;
+        }
+        const loginBtn = document.getElementById('auth-login-btn');
+        const signupBtn = document.getElementById('auth-signup-btn');
+        if (loginBtn) loginBtn.disabled = true;
+        if (signupBtn) signupBtn.disabled = true;
+        try {
+          const endpoint = mode === 'signup'
+            ? `${PUBLIC_SUPABASE_URL}/auth/v1/signup`
+            : `${PUBLIC_SUPABASE_URL}/auth/v1/token?grant_type=password`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: buildSupabaseHeaders('', { 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            const errMsg = data.error_description || data.msg || data.message || `HTTP ${res.status}`;
+            showAuthFeedback(translateAuthError(errMsg));
+            return;
+          }
+          if (!data.access_token || !data.user) {
+            showAuthFeedback('ثبت‌نام انجام شد! لطفاً ایمیل خود را بررسی و لینک تأیید را بزنید.', false);
+            return;
+          }
+          const session = {
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || '',
+            expires_at: data.expires_at || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600)),
+            user: data.user,
+          };
+          const hasLocalData = (state.activities && state.activities.length > 0) || (state.notes && state.notes.length > 0) || (state.habits && state.habits.length > 0);
+          if (mode === 'login' && !hasLocalData) {
+            saveSyncConfig({ localUpdatedAt: '', pendingPush: false });
+          } else if (mode === 'signup' && hasLocalData) {
+            saveSyncConfig({ localUpdatedAt: new Date().toISOString(), pendingPush: true });
+          }
+          saveAuthSession(session);
+          if (passEl) passEl.value = '';
+          showToast(mode === 'signup' ? 'حساب کاربری ساخته شد و متصل شدید' : 'وارد حساب کاربری شدید');
+          await syncWithSupabase(true);
+        } catch (e) {
+          showAuthFeedback('خطا در اتصال به سرور؛ اینترنت خود را بررسی کنید.');
+        } finally {
+          if (loginBtn) loginBtn.disabled = false;
+          if (signupBtn) signupBtn.disabled = false;
+        }
+      }
+
+      function handleAuthLogout() {
+        saveAuthSession(null);
+        syncLastError = '';
+        saveSyncConfig({ pendingPush: false, lastSyncedAt: '' });
+        showAuthFeedback('');
+        showToast('از حساب کاربری خارج شدید');
       }
 
       async function persistState(skipCloudPush = false) {
@@ -7940,11 +8132,6 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('set-week-start').value = String(state.settings.weekStartDay);
         document.getElementById('set-timezone').value = state.settings.timezone;
         document.getElementById('set-show-gaps').checked = Boolean(state.settings.showTimelineGaps);
-        const scfg = getSyncConfig();
-        document.getElementById('sync-enabled').checked = scfg.enabled;
-        document.getElementById('sync-url').value = scfg.url;
-        document.getElementById('sync-anon-key').value = scfg.anonKey;
-        document.getElementById('sync-key').value = scfg.syncKey;
         updateSyncStatusUI();
 
         const fname = document.getElementById('backup-filename-input');
@@ -9264,31 +9451,10 @@ create policy "allow_agah_sync" on public.agah_sync
           else state.categories.push({ id: 'cat_' + Date.now(), name, color });
           persistState(); closeModal('category-modal'); showToast('دسته‌بندی ذخیره شد'); renderAll();
         });
-        document.getElementById('sync-save-btn').addEventListener('click', async () => {
-          const enabled = document.getElementById('sync-enabled').checked;
-          const url = document.getElementById('sync-url').value.trim().replace(/\/+$/, '');
-          const anonKey = document.getElementById('sync-anon-key').value.trim();
-          const syncKey = document.getElementById('sync-key').value.trim();
-          if (enabled && (!url || !anonKey || !syncKey)) {
-            showToast('لطفاً آدرس پروژه، کلید عمومی و کد شخصی را کامل وارد کنید');
-            return;
-          }
-          saveSyncConfig({ enabled, url, anonKey, syncKey });
-          if (enabled) {
-            await syncWithSupabase(true);
-          } else {
-            showToast('همگام‌سازی ابری غیرفعال شد');
-          }
-        });
-        document.getElementById('sync-now-btn').addEventListener('click', () => syncWithSupabase(true));
-        document.getElementById('sync-copy-sql-btn').addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(SUPABASE_SQL);
-            showToast('دستور SQL در حافظه کپی شد');
-          } catch (e) {
-            showToast('کپی خودکار انجام نشد؛ از راهنما کپی کنید');
-          }
-        });
+        document.getElementById('auth-login-btn')?.addEventListener('click', () => handleAuthSubmit('login'));
+        document.getElementById('auth-signup-btn')?.addEventListener('click', () => handleAuthSubmit('signup'));
+        document.getElementById('auth-logout-btn')?.addEventListener('click', handleAuthLogout);
+        document.getElementById('sync-now-btn')?.addEventListener('click', () => syncWithSupabase(true));
         document.getElementById('export-backup-btn').addEventListener('click', exportBackup);
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
         document.getElementById('import-backup-input').addEventListener('change', (e) => {
