@@ -1,6 +1,9 @@
 name: Build Agah Planner APK
 
 on:
+  push:
+    branches:
+      - codex/build-agah-apk-20261213
   workflow_dispatch:
 
 jobs:
@@ -11,19 +14,19 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Prepare Capacitor Android Project
         run: |
           mkdir -p www
           cp index.html manifest.webmanifest icon-192.png icon-512.png www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
+          npm install @capacitor/core@8.3.1 @capacitor/cli@8.3.1 @capacitor/android@8.3.1 @capacitor/local-notifications@8.3.1
           npx cap init "پلنر آگاه" "ir.agah.planner" --web-dir www
           npx cap add android
           python3 - << 'PY'
