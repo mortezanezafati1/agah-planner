@@ -4526,6 +4526,72 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.08); }
     }
+
+    .agah-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .agah-switch-txt {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .agah-switch-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .agah-switch-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .agah-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+    .agah-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .agah-switch-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .agah-switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    .agah-switch input:checked + .agah-switch-slider {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .agah-switch input:checked + .agah-switch-slider::before {
+      transform: translateX(20px);
+    }
   </style>
 </head>
 <body>
@@ -5274,6 +5340,24 @@
               نمایش فاصله‌های خالی در تایم‌لاین
             </label>
           </div>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <h2 class="card-title">شخصی‌سازی داشبورد</h2>
+              <span class="card-subtitle">انتخاب بخش‌های نمایشی در صفحه اصلی</span>
+            </div>
+          </div>
+          <label class="agah-switch-row" for="set-show-ff">
+            <div class="agah-switch-txt">
+              <span class="agah-switch-title">تقویم اقتصادی فارکس فکتوری</span>
+              <span class="agah-switch-sub">نمایش اخبار ارزها و تعطیلی‌ها در داشبورد</span>
+            </div>
+            <span class="agah-switch">
+              <input id="set-show-ff" type="checkbox" checked>
+              <span class="agah-switch-slider"></span>
+            </span>
+          </label>
         </div>
 
         <div class="card" style="display:flex; flex-direction:column; gap:10px;">
@@ -6243,6 +6327,7 @@
         timezone: 'auto',
         weekStartDay: 6,
         showTimelineGaps: true,
+        showForexFactory: true,
       };
 
       const DEFAULT_TIMER_PREFS = { focus: 25, short: 5, long: 15, countdown: 15, rounds: 4, goal: 120, mode: 'pomodoro', nextPhase: 'focus' };
@@ -7690,7 +7775,40 @@ create policy "allow_agah_sync" on public.agah_sync
         renderDashboardForexFactory();
       }
 
+      function getTehranDateAndTime(isoStr) {
+        const dt = new Date(isoStr);
+        if (Number.isNaN(dt.getTime())) return null;
+        try {
+          const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Tehran',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+          }).formatToParts(dt);
+          const get = (t) => (parts.find((p) => p.type === t)?.value || '');
+          let hh = get('hour');
+          if (hh === '24') hh = '00';
+          return {
+            gKey: `${get('year')}-${get('month')}-${get('day')}`,
+            hhmm: `${hh}:${get('minute')}`
+          };
+        } catch {
+          const tDt = new Date(dt.getTime() + (210 * 60 * 1000));
+          return {
+            gKey: `${tDt.getUTCFullYear()}-${String(tDt.getUTCMonth() + 1).padStart(2, '0')}-${String(tDt.getUTCDate()).padStart(2, '0')}`,
+            hhmm: `${String(tDt.getUTCHours()).padStart(2, '0')}:${String(tDt.getUTCMinutes()).padStart(2, '0')}`
+          };
+        }
+      }
+
       function renderDashboardForexFactory() {
+        const cardEl = document.getElementById('dash-ff-card');
+        const showFF = state.settings.showForexFactory !== false;
+        if (cardEl) cardEl.style.display = showFF ? 'flex' : 'none';
+        if (!showFF) return;
         renderFFFilterChips();
         const listEl = document.getElementById('dash-ff-list');
         const statusEl = document.getElementById('dash-ff-status');
@@ -7734,10 +7852,9 @@ create policy "allow_agah_sync" on public.agah_sync
           if (prefs.currencies.length && !prefs.currencies.includes(cur)) return false;
           const imp = String(ev.impact || '').trim();
           if (!prefs.impacts.includes(imp)) return false;
-          const dt = new Date(ev.date);
-          if (Number.isNaN(dt.getTime())) return false;
-          const gKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-          return gregorianKeyToJalaliKey(gKey) === sel;
+          const tp = getTehranDateAndTime(ev.date);
+          if (!tp) return false;
+          return gregorianKeyToJalaliKey(tp.gKey) === sel;
         }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
         if (countEl) {
@@ -7776,10 +7893,10 @@ create policy "allow_agah_sync" on public.agah_sync
           const impRaw = String(ev.impact || '').trim();
           const impMeta = FF_IMPACTS.find((x) => x.key === impRaw) || FF_IMPACTS[2];
           const isHoliday = impRaw === 'Holiday';
-          const dt = new Date(ev.date);
+          const tp = getTehranDateAndTime(ev.date);
           const timeStr = isHoliday
             ? 'تمام روز (تعطیلی)'
-            : toPersianDigits(`${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
+            : `${toPersianDigits(tp ? tp.hhmm : '--:--')} (تهران)`;
           const metaParts = [`<span>🕒 ${timeStr}</span>`];
           if (ev.actual) metaParts.push(`<span>واقعی: <span class="ff-num-val">${escapeHtml(String(ev.actual))}</span></span>`);
           if (ev.forecast) metaParts.push(`<span>پیش‌بینی: <span class="ff-num-val">${escapeHtml(String(ev.forecast))}</span></span>`);
@@ -8935,6 +9052,7 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('set-week-start').value = String(state.settings.weekStartDay);
         document.getElementById('set-timezone').value = state.settings.timezone;
         document.getElementById('set-show-gaps').checked = Boolean(state.settings.showTimelineGaps);
+        const ffToggle = document.getElementById('set-show-ff'); if (ffToggle) ffToggle.checked = state.settings.showForexFactory !== false;
         updateSyncStatusUI();
 
         const fname = document.getElementById('backup-filename-input');
@@ -10335,6 +10453,7 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('set-week-start').addEventListener('change', (e) => { state.settings.weekStartDay = Number(e.target.value); persistState(); renderReports(); });
         document.getElementById('set-timezone').addEventListener('change', (e) => { state.settings.timezone = e.target.value; persistState(); renderAll(); });
         document.getElementById('set-show-gaps').addEventListener('change', (e) => { state.settings.showTimelineGaps = e.target.checked; persistState(); renderPlanView(); });
+        document.getElementById('set-show-ff')?.addEventListener('change', (e) => { state.settings.showForexFactory = e.target.checked; persistState(); renderDashboardForexFactory(); showToast(e.target.checked ? 'تقویم فارکس فکتوری در داشبورد فعال شد' : 'تقویم فارکس فکتوری از داشبورد مخفی شد'); });
         document.getElementById('add-cat-btn').addEventListener('click', () => { state.ui.editingCategoryId = null; document.getElementById('cat-modal-title').textContent = 'دسته‌بندی جدید'; document.getElementById('category-form').reset(); openModal('category-modal'); });
         document.getElementById('category-form').addEventListener('submit', (e) => {
           e.preventDefault();
