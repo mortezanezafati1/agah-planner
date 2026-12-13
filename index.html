@@ -10586,27 +10586,6 @@ create policy "allow_agah_sync" on public.agah_sync
             : null;
           if (!LN) return;
 
-          const perm = await LN.checkPermissions();
-          if (perm.display !== 'granted') {
-            const req = await LN.requestPermissions();
-            if (req.display !== 'granted') return;
-          }
-
-          if (!capChannelReady && typeof LN.createChannel === 'function') {
-            try {
-              await LN.createChannel({
-                id: 'agah_reminders',
-                name: 'یادآورهای پلنر آگاه',
-                description: 'اعلان زمان‌بندی‌شده فعالیت‌ها',
-                importance: 5,
-                visibility: 1,
-                sound: 'default',
-                vibration: true
-              });
-            } catch {}
-            capChannelReady = true;
-          }
-
           const pending = await LN.getPending().catch(() => ({ notifications: [] }));
           const pendingIds = (pending.notifications || []).map((n) => ({ id: n.id }));
           if (pendingIds.length) {
@@ -10634,10 +10613,30 @@ create policy "allow_agah_sync" on public.agah_sync
               extra: { actId: act.id }
             });
           }
+          if (!toSchedule.length) return;
 
-          if (toSchedule.length) {
-            await LN.schedule({ notifications: toSchedule });
+          const perm = await LN.checkPermissions();
+          if (perm.display !== 'granted') {
+            const req = await LN.requestPermissions();
+            if (req.display !== 'granted') return;
           }
+
+          if (!capChannelReady && typeof LN.createChannel === 'function') {
+            try {
+              await LN.createChannel({
+                id: 'agah_reminders',
+                name: 'یادآورهای پلنر آگاه',
+                description: 'اعلان زمان‌بندی‌شده فعالیت‌ها',
+                importance: 5,
+                visibility: 1,
+                sound: 'default',
+                vibration: true
+              });
+            } catch {}
+            capChannelReady = true;
+          }
+
+          await LN.schedule({ notifications: toSchedule });
         } catch {}
       }
 
@@ -10955,9 +10954,14 @@ create policy "allow_agah_sync" on public.agah_sync
           return;
         }
         if (consent === 'declined' || consent === 'denied') return;
-        setTimeout(() => {
-          if (!document.getElementById('agah-update-notice')) agahShowPushConsent();
-        }, 12000);
+        const offerConsentWhenReady = () => {
+          if (document.getElementById('agah-update-notice')) {
+            setTimeout(offerConsentWhenReady, 30000);
+            return;
+          }
+          agahShowPushConsent();
+        };
+        setTimeout(offerConsentWhenReady, 12000);
       }
 
       function agahStartUpdateChecks() {
