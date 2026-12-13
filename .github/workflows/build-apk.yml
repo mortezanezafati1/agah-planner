@@ -148,12 +148,26 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          printf 'Agah Planner signing check\\n' > signing-check.txt
-          jar --create --file signing-check.jar signing-check.txt
-          if ! jarsigner -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" signing-check.jar "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
-            echo "Signing key could not sign a validation file. Check the keystore secret, alias, and password."
+          expected_hash="5b985055444a970896b46b820771db82d85b4ec1101a564bdcabf0f5c2797f28"
+          actual_hash="$(sha256sum android/app/upload-key.p12 | awk '{print $1}')"
+          if [[ "$actual_hash" != "$expected_hash" ]]; then
+            echo "Keystore secret does not match the local release keystore."
             exit 1
           fi
+          echo "Keystore file matches local release keystore."
+          if ! keytool -list -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "Keystore password did not open the PKCS12 file."
+            exit 1
+          fi
+          echo "Keystore password is valid."
+          if ! keytool -list -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "Configured key alias was not found in the keystore."
+            exit 1
+          fi
+          echo "Configured key alias is present."
+          printf 'Agah Planner signing check\n' > signing-check.txt
+          jar --create --file signing-check.jar signing-check.txt
+          jarsigner -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" signing-check.jar "$ANDROID_KEY_ALIAS"
           echo "Signing key verified."
 
       - name: Build signed APK
