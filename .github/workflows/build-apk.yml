@@ -74,11 +74,12 @@ jobs:
               root.write_text(root_text)
           app = Path("android/app/build.gradle")
           app_text = app.read_text()
-          app_text = app_text.replace(
-              "apply plugin: 'com.android.application'",
-              "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'",
-              1
-          )
+          if "apply plugin: 'com.google.gms.google-services'" not in app_text:
+              app_text = app_text.replace(
+                  "apply plugin: 'com.android.application'",
+                  "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'",
+                  1
+              )
           app_text = app_text.replace(
               "android {",
               """android {
@@ -109,6 +110,10 @@ jobs:
           )
           if "signingConfig signingConfigs.release" not in app_text:
               raise SystemExit("Could not configure release signing in android/app/build.gradle")
+          if "ANDROID_VERSION_CODE" not in app_text or "ANDROID_APP_VERSION" not in app_text:
+              raise SystemExit("Could not set the Android version code and version name")
+          if "apply plugin: 'com.google.gms.google-services'" not in app_text:
+              raise SystemExit("Could not configure the Google Services Gradle plugin")
           app.write_text(app_text)
           PY
           chmod 600 android/app/upload-key.jks
