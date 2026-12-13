@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - index.html
+      - manifest.webmanifest
+      - sw.js
+      - icon-*.png
   workflow_dispatch:
 
 permissions:
