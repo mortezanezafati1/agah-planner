@@ -4195,6 +4195,337 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
+
+    /* Forex Factory Economic Calendar Card */
+    .dash-ff-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .dash-ff-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .dash-ff-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .dash-ff-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+      flex-shrink: 0;
+    }
+    .dash-ff-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .dash-ff-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dash-ff-meta-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .dash-ff-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .dash-ff-icon-btn:hover, .dash-ff-icon-btn.is-active {
+      color: var(--accent-text);
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+    .dash-ff-icon-btn.is-loading svg {
+      animation: ffSpin 0.85s linear infinite;
+    }
+    @keyframes ffSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .dash-ff-daynav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 11px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+    }
+    .dash-ff-nav-btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .dash-ff-nav-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+    .dash-ff-day-lbl {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      flex: 1;
+    }
+    .dash-ff-filters {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+    }
+    .dash-ff-filters.open { display: flex; }
+    .ff-filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ff-filter-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .ff-chip {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+    .ff-chip.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+    .ff-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .ff-dot.high { background: #ef4444; }
+    .ff-dot.medium { background: #f97316; }
+    .ff-dot.low { background: #eab308; }
+    .ff-dot.holiday { background: #94a3b8; }
+    .ff-chip.active.imp-high { background: rgba(239, 68, 68, 0.14); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
+    .ff-chip.active.imp-medium { background: rgba(249, 115, 22, 0.14); color: #ea580c; border-color: rgba(249, 115, 22, 0.4); }
+    .ff-chip.active.imp-low { background: rgba(234, 179, 8, 0.15); color: #ca8a04; border-color: rgba(234, 179, 8, 0.4); }
+    .ff-chip.active.imp-holiday { background: rgba(148, 163, 184, 0.2); color: var(--text); border-color: #94a3b8; }
+    .dash-ff-config {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--bg-muted);
+      border: 1px dashed var(--border-strong);
+      font-size: 11.5px;
+    }
+    .dash-ff-config.open { display: flex; }
+    .dash-ff-config-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .dash-ff-config-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.5px;
+      direction: ltr;
+    }
+    .dash-ff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dash-ff-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+    }
+    .dash-ff-item.is-high { border-right: 3px solid #ef4444; }
+    .dash-ff-item.is-medium { border-right: 3px solid #f97316; }
+    .dash-ff-item.is-low { border-right: 3px solid #eab308; }
+    .dash-ff-item.is-holiday { border-right: 3px solid #94a3b8; }
+    .ff-item-badges {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ff-cur-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      letter-spacing: 0.4px;
+    }
+    .ff-impact-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .ff-impact-badge.high { background: rgba(239, 68, 68, 0.14); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.28); }
+    .ff-impact-badge.medium { background: rgba(249, 115, 22, 0.14); color: #ea580c; border: 1px solid rgba(249, 115, 22, 0.28); }
+    .ff-impact-badge.low { background: rgba(234, 179, 8, 0.16); color: #ca8a04; border: 1px solid rgba(234, 179, 8, 0.32); }
+    .ff-impact-badge.holiday { background: rgba(148, 163, 184, 0.18); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.34); }
+    :root[data-theme="dark"] .ff-impact-badge.holiday { color: #cbd5e1; }
+    .ff-item-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ff-item-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      direction: ltr;
+      text-align: right;
+      unicode-bidi: plaintext;
+    }
+    .ff-item-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .ff-num-val {
+      direction: ltr;
+      unicode-bidi: embed;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dash-ff-empty {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 6px 2px 2px;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .dash-ff-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .dash-ff-link:hover { text-decoration: underline; }
+
+    .reminder-bell-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+    .reminder-alert-hero {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border-strong);
+    }
+    .reminder-alert-bell {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      animation: remPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes remPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
   </style>
 </head>
 <body>
@@ -4346,6 +4677,65 @@
           </div>
 
 
+        </div>
+
+        <!-- Block 1.5: Forex Factory Economic Calendar -->
+        <div id="dash-ff-card" class="dash-ff-card">
+          <div class="dash-ff-head">
+            <div class="dash-ff-title-wrap">
+              <span class="dash-ff-live-dot" aria-hidden="true"></span>
+              <span class="dash-ff-title">تقویم فارکس فکتوری</span>
+              <span id="dash-ff-count-badge" class="badge" style="font-size:10.5px;">۰</span>
+            </div>
+            <div class="dash-ff-actions">
+              <span id="dash-ff-status" class="dash-ff-meta-lbl">...</span>
+              <button id="dash-ff-filter-toggle" type="button" class="dash-ff-icon-btn" title="فیلتر ارز و اهمیت" aria-label="فیلتر ارز و اهمیت">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                </svg>
+              </button>
+              <button id="dash-ff-cfg-btn" type="button" class="dash-ff-icon-btn" title="تنظیم پروکسی شخصی" aria-label="تنظیم پروکسی شخصی">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"></circle>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+              </button>
+              <button id="dash-ff-refresh-btn" type="button" class="dash-ff-icon-btn" title="به‌روزرسانی" aria-label="به‌روزرسانی">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="dash-ff-daynav">
+            <button id="dash-ff-prev-day" type="button" class="dash-ff-nav-btn">‹ روز قبل</button>
+            <span id="dash-ff-day-lbl" class="dash-ff-day-lbl" title="بازگشت به امروز">امروز</span>
+            <button id="dash-ff-next-day" type="button" class="dash-ff-nav-btn">روز بعد ›</button>
+          </div>
+
+          <div id="dash-ff-filters-panel" class="dash-ff-filters">
+            <div id="dash-ff-currency-row" class="ff-filter-row"></div>
+            <div id="dash-ff-impact-row" class="ff-filter-row"></div>
+          </div>
+
+          <div id="dash-ff-config-panel" class="dash-ff-config">
+            <div style="font-weight:800; color:var(--text);">لینک پروکسی شخصی (اختیاری)</div>
+            <div style="color:var(--text-muted); line-height:1.5;">در صورت اختلال در پروکسی‌های عمومی، آدرس Cloudflare Worker شخصی خود را وارد کنید:</div>
+            <div class="dash-ff-config-row">
+              <input id="dash-ff-proxy-input" type="url" placeholder="https://ff-proxy.yourname.workers.dev" />
+              <button id="dash-ff-proxy-save" type="button" class="btn btn-primary btn-sm">ذخیره</button>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="dash-ff-copy-worker" type="button" class="btn btn-secondary btn-sm">کپی کد Worker</button>
+              <button id="dash-ff-proxy-clear" type="button" class="btn btn-secondary btn-sm">حذف لینک</button>
+            </div>
+          </div>
+
+          <div id="dash-ff-list" class="dash-ff-list">
+            <div class="dash-ff-empty">در حال دریافت تقویم اقتصادی...</div>
+          </div>
         </div>
 
         <!-- Block 2: Unified Today Tasks + Inline Quick Capture -->
@@ -5241,6 +5631,18 @@
               <input id="act-real-min" type="text" inputmode="numeric" maxlength="3" placeholder="00" aria-label="دقیقه واقعی">
             </div>
           </div>
+          <div class="field">
+            <label class="field-label" for="act-reminder-mins">🔔 هشدار و یادآور قبل از شروع</label>
+            <select id="act-reminder-mins" class="select">
+              <option value="">بدون یادآور</option>
+              <option value="0">در لحظه شروع کار</option>
+              <option value="5">۵ دقیقه قبل</option>
+              <option value="10">۱۰ دقیقه قبل</option>
+              <option value="15">۱۵ دقیقه قبل (یک ربع قبل)</option>
+              <option value="30">۳۰ دقیقه قبل</option>
+              <option value="60">۱ ساعت قبل</option>
+            </select>
+          </div>
           <div class="field"><label class="field-label" for="act-notes">توضیحات</label><input id="act-notes" type="text" class="input" placeholder="اختیاری..."></div>
         </div>
 
@@ -5390,6 +5792,32 @@
           <strong style="font-size:14px;">افزودن یادداشت</strong>
           <span class="card-subtitle">ثبت یادداشت در دفترچه</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IN-APP TASK REMINDER ALERT -->
+  <div id="reminder-alert-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h2 class="modal-title">🔔 یادآور فعالیت</h2>
+        <button type="button" class="icon-btn" data-close="reminder-alert-modal">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="reminder-alert-hero">
+          <div class="reminder-alert-bell" aria-hidden="true">🔔</div>
+          <div style="min-width:0; flex:1; display:flex; flex-direction:column; gap:4px;">
+            <div id="rem-alert-title" style="font-size:15px; font-weight:900; color:var(--text);"></div>
+            <div id="rem-alert-time" style="font-size:12px; font-weight:700; color:var(--accent-text);"></div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button id="rem-alert-open-btn" type="button" class="btn btn-primary">مشاهده / شروع کار</button>
+          <div class="grid-2">
+            <button id="rem-alert-snooze-btn" type="button" class="btn btn-secondary">۵ دقیقه بعد یادآوری کن</button>
+            <button id="rem-alert-dismiss-btn" type="button" class="btn btn-secondary">باشه، دیدم</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -6451,6 +6879,7 @@ create policy "allow_agah_sync" on public.agah_sync
           ok = true;
         } catch {}
         const cfg = getSyncConfig();
+        try { syncAllCapacitorReminders(); } catch {}
         if (!skipCloudPush) {
           saveSyncConfig({ localUpdatedAt: nowIso, pendingPush: cfg.enabled ? true : false });
           if (cfg.enabled) {
@@ -6878,7 +7307,7 @@ create policy "allow_agah_sync" on public.agah_sync
         if (act.skipped && !act.completed) meta.innerHTML += `<span class="badge" style="background:var(--danger-soft); color:var(--danger);">انجام نشد</span>`;
         if (act.seriesId) meta.innerHTML += `<span class="badge" style="color:var(--accent-text);">تکرار هفتگی</span>`;
         if (anchor && anchor.id === act.id) meta.innerHTML += `<span class="badge" style="background:var(--accent-soft); color:var(--accent-text);">${anchor.label}</span>`;
-        meta.innerHTML += `<span class="badge" dir="ltr">${iv ? `${act.startTime} - ${formatSecondsToHHMM(iv.endSec)}` : 'بدون ساعت'}</span>`;
+        meta.innerHTML += `<span class="badge" dir="ltr">${iv ? `${act.startTime} - ${formatSecondsToHHMM(iv.endSec)}` : 'بدون ساعت'}</span>${(act.reminderMinutes !== null && act.reminderMinutes !== undefined) ? `<span class="reminder-bell-badge">🔔 ${act.reminderMinutes === 0 ? 'هشدار در لحظه شروع' : 'هشدار ' + toPersianDigits(act.reminderMinutes) + ' دقیقه قبل'}</span>` : ''}`;
         meta.innerHTML += `<span class="badge" dir="ltr">برنامه: ${formatDisplayDuration(parseDurationToSeconds(act.duration) || 0)}</span>`;
         if (act.actualDuration) meta.innerHTML += `<span class="badge" style="background:var(--success-soft); color:var(--success);" dir="ltr">واقعی: ${formatDisplayDuration(parseDurationToSeconds(act.actualDuration) || 0)}</span>`;
         if (isOverlap) meta.innerHTML += `<span class="badge" style="background:var(--warning-soft); color:var(--warning);">تداخل زمانی</span>`;
@@ -7023,7 +7452,354 @@ create policy "allow_agah_sync" on public.agah_sync
 
       let dashQuickDuration = '00:15:00';
 
+      const FF_FEED_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+      const FF_XML_URL = 'https://nfs.faireconomy.media/ff_calendar_thisweek.xml';
+      const FF_CACHE_KEY = 'agah_ff_calendar_cache_v2';
+      const FF_PREFS_KEY = 'agah_ff_prefs_v1';
+      const FF_CACHE_TTL_MS = 30 * 60 * 1000;
+      const FF_CURRENCIES = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'CHF', 'NZD', 'CNY'];
+      const FF_IMPACTS = [
+        { key: 'High', label: 'قرمز (High)', short: 'خبر قرمز', cls: 'high' },
+        { key: 'Medium', label: 'نارنجی (Med)', short: 'متوسط', cls: 'medium' },
+        { key: 'Low', label: 'زرد (Low)', short: 'کم‌اهمیت', cls: 'low' },
+        { key: 'Holiday', label: 'خاکستری (تعطیلی)', short: 'تعطیلی', cls: 'holiday' }
+      ];
+      let ffState = { events: [], fetchedAt: 0, loading: false, error: false, initialized: false, selectedDate: '' };
+
+      function loadFFPrefs() {
+        try {
+          const raw = localStorage.getItem(FF_PREFS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              currencies: Array.isArray(p.currencies) ? p.currencies : ['USD'],
+              impacts: Array.isArray(p.impacts) && p.impacts.length ? p.impacts : ['High', 'Holiday'],
+              filtersOpen: typeof p.filtersOpen === 'boolean' ? p.filtersOpen : true
+            };
+          }
+        } catch {}
+        return { currencies: ['USD'], impacts: ['High', 'Holiday'], filtersOpen: true };
+      }
+
+      function saveFFPrefs(prefs) {
+        try { localStorage.setItem(FF_PREFS_KEY, JSON.stringify(prefs)); } catch {}
+      }
+
+      function renderFFFilterChips() {
+        const panel = document.getElementById('dash-ff-filters-panel');
+        const toggleBtn = document.getElementById('dash-ff-filter-toggle');
+        const curRow = document.getElementById('dash-ff-currency-row');
+        const impRow = document.getElementById('dash-ff-impact-row');
+        if (!curRow || !impRow) return;
+        const prefs = loadFFPrefs();
+        if (panel) panel.classList.toggle('open', !!prefs.filtersOpen);
+        if (toggleBtn) toggleBtn.classList.toggle('is-active', !!prefs.filtersOpen);
+
+        const isAllCur = !prefs.currencies.length;
+        curRow.innerHTML = `<span class="ff-filter-lbl">ارز:</span>` +
+          `<button type="button" class="ff-chip ${isAllCur ? 'active' : ''}" data-ff-cur="ALL">همه</button>` +
+          FF_CURRENCIES.map((c) => `<button type="button" class="ff-chip ${prefs.currencies.includes(c) ? 'active' : ''}" data-ff-cur="${c}">${c}</button>`).join('');
+
+        impRow.innerHTML = `<span class="ff-filter-lbl">اهمیت:</span>` +
+          FF_IMPACTS.map((imp) => {
+            const isAct = prefs.impacts.includes(imp.key);
+            return `<button type="button" class="ff-chip imp-${imp.cls} ${isAct ? 'active' : ''}" data-ff-imp="${imp.key}"><span class="ff-dot ${imp.cls}"></span>${imp.label}</button>`;
+          }).join('');
+      }
+
+      function loadForexFactoryCache() {
+        try {
+          const raw = localStorage.getItem(FF_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.events)) return parsed;
+        } catch {}
+        return null;
+      }
+
+      function decodeAllOriginsContents(contents) {
+        if (typeof contents !== 'string') return null;
+        let text = contents.trim();
+        const b64Match = /^data:[^;]+;base64,(.+)$/i.exec(text);
+        if (b64Match) {
+          const bin = atob(b64Match[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          text = new TextDecoder('utf-8').decode(bytes).trim();
+        }
+        return text;
+      }
+
+      function parseFFXmlToEvents(xmlText) {
+        if (!xmlText || !xmlText.includes('<event>')) return null;
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        const nodes = Array.from(doc.querySelectorAll('weeklyevents > event, event'));
+        if (!nodes.length) return null;
+        const out = [];
+        nodes.forEach((node) => {
+          const getTxt = (tag) => (node.querySelector(tag)?.textContent || '').trim();
+          const dateStr = getTxt('date');
+          const timeStr = getTxt('time');
+          const m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(dateStr);
+          if (!m) return;
+          let hh = 0, mm = 0;
+          const tm = /^(\d{1,2}):(\d{2})(am|pm)$/i.exec(timeStr);
+          if (tm) {
+            hh = Number(tm[1]) % 12;
+            if (tm[3].toLowerCase() === 'pm') hh += 12;
+            mm = Number(tm[2]);
+          }
+          const iso = `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00-05:00`;
+          out.push({
+            title: getTxt('title'),
+            country: getTxt('country'),
+            date: iso,
+            impact: getTxt('impact'),
+            forecast: getTxt('forecast'),
+            previous: getTxt('previous'),
+            actual: getTxt('actual')
+          });
+        });
+        return out.length ? out : null;
+      }
+
+      function fetchViaJsonpAllOrigins(targetUrl, timeoutMs = 10000) {
+        return new Promise((resolve, reject) => {
+          const cbName = '__agahFfCb_' + Math.random().toString(36).slice(2);
+          const script = document.createElement('script');
+          let done = false;
+          const cleanup = () => {
+            if (done) return;
+            done = true;
+            try { delete window[cbName]; } catch { window[cbName] = undefined; }
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+          const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, timeoutMs);
+          window[cbName] = (payload) => {
+            clearTimeout(timer);
+            cleanup();
+            try {
+              const text = decodeAllOriginsContents(payload && payload.contents);
+              if (!text) return reject(new Error('Empty JSONP'));
+              const parsed = JSON.parse(text);
+              if (Array.isArray(parsed)) return resolve(parsed);
+            } catch {}
+            reject(new Error('Invalid JSONP data'));
+          };
+          script.onerror = () => { clearTimeout(timer); cleanup(); reject(new Error('JSONP error')); };
+          script.src = `https://api.allorigins.win/get?callback=${cbName}&url=${encodeURIComponent(targetUrl)}`;
+          document.head.appendChild(script);
+        });
+      }
+
+      async function tryFetchJsonEndpoint(url, isAllOriginsWrapped = false, isXml = false) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 11000);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (isAllOriginsWrapped) {
+            const wrap = await res.json();
+            const text = decodeAllOriginsContents(wrap && wrap.contents);
+            if (!text) throw new Error('Empty wrapped contents');
+            if (isXml) {
+              const evs = parseFFXmlToEvents(text);
+              if (evs) return evs;
+              throw new Error('Invalid XML');
+            }
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) return parsed;
+            throw new Error('Not array');
+          }
+          if (isXml) {
+            const xmlText = await res.text();
+            const evs = parseFFXmlToEvents(xmlText);
+            if (evs) return evs;
+            throw new Error('Invalid XML');
+          }
+          const data = await res.json();
+          if (Array.isArray(data)) return data;
+          throw new Error('Not array');
+        } catch (err) {
+          clearTimeout(timer);
+          throw err;
+        }
+      }
+
+      async function fetchForexFactoryFeed(force = false) {
+        if (ffState.loading) return;
+        const cached = loadForexFactoryCache();
+        if (!force && cached && (Date.now() - (cached.ts || 0) < FF_CACHE_TTL_MS)) {
+          ffState.events = cached.events;
+          ffState.fetchedAt = cached.ts || Date.now();
+          ffState.error = false;
+          ffState.initialized = true;
+          renderDashboardForexFactory();
+          return;
+        }
+        if (cached && !ffState.events.length) {
+          ffState.events = cached.events;
+          ffState.fetchedAt = cached.ts || 0;
+        }
+        ffState.loading = true;
+        ffState.error = false;
+        ffState.initialized = true;
+        renderDashboardForexFactory();
+
+        const customProxy = (localStorage.getItem('agah_ff_custom_proxy') || '').trim();
+        let loadedEvents = null;
+        if (!customProxy && (location.protocol === 'http:' || location.protocol === 'https:')) {
+          try {
+            loadedEvents = await tryFetchJsonEndpoint('./ff_calendar.json?t=' + Math.floor(Date.now() / 60000), false, false);
+          } catch {}
+        }
+
+        const attempts = customProxy
+          ? [tryFetchJsonEndpoint(customProxy, false, false)]
+          : [
+              tryFetchJsonEndpoint(FF_FEED_URL, false, false),
+              tryFetchJsonEndpoint(`https://api.allorigins.win/get?url=${encodeURIComponent(FF_FEED_URL)}`, true, false),
+              tryFetchJsonEndpoint(`https://api.allorigins.win/raw?url=${encodeURIComponent(FF_FEED_URL)}`, false, false),
+              tryFetchJsonEndpoint(`https://api.cors.lol/?url=${encodeURIComponent(FF_FEED_URL)}`, false, false),
+              tryFetchJsonEndpoint(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(FF_FEED_URL)}`, false, false),
+              tryFetchJsonEndpoint(`https://thingproxy.freeboard.io/fetch/${FF_FEED_URL}`, false, false),
+              tryFetchJsonEndpoint(`https://api.allorigins.win/get?url=${encodeURIComponent(FF_XML_URL)}`, true, true),
+              fetchViaJsonpAllOrigins(FF_FEED_URL, 11000)
+            ];
+
+        if (!loadedEvents) {
+          try {
+            loadedEvents = await Promise.any(attempts);
+          } catch {
+            loadedEvents = null;
+          }
+        }
+
+        ffState.loading = false;
+        if (loadedEvents && Array.isArray(loadedEvents)) {
+          ffState.events = loadedEvents;
+          ffState.fetchedAt = Date.now();
+          ffState.error = false;
+          try {
+            localStorage.setItem(FF_CACHE_KEY, JSON.stringify({ ts: ffState.fetchedAt, events: loadedEvents }));
+          } catch {}
+        } else {
+          ffState.error = true;
+        }
+        renderDashboardForexFactory();
+      }
+
+      function renderDashboardForexFactory() {
+        renderFFFilterChips();
+        const listEl = document.getElementById('dash-ff-list');
+        const statusEl = document.getElementById('dash-ff-status');
+        const countEl = document.getElementById('dash-ff-count-badge');
+        const refreshBtn = document.getElementById('dash-ff-refresh-btn');
+        if (!listEl) return;
+
+        if (!ffState.initialized) {
+          fetchForexFactoryFeed(false);
+          return;
+        }
+        if (refreshBtn) refreshBtn.classList.toggle('is-loading', !!ffState.loading);
+
+        if (statusEl) {
+          if (ffState.loading) {
+            statusEl.textContent = 'دریافت...';
+          } else if (ffState.fetchedAt) {
+            const d = new Date(ffState.fetchedAt);
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            statusEl.textContent = ffState.error
+              ? `کش ${toPersianDigits(hh + ':' + mm)}`
+              : toPersianDigits(hh + ':' + mm);
+          } else {
+            statusEl.textContent = ffState.error ? 'ناموفق' : 'آماده';
+          }
+        }
+
+        const prefs = loadFFPrefs();
+        const todayKey = getTodayJalaliKey();
+        if (!ffState.selectedDate) ffState.selectedDate = state.ui.selectedDate || todayKey;
+        const sel = ffState.selectedDate;
+        const dayLbl = document.getElementById('dash-ff-day-lbl');
+        if (dayLbl) {
+          const fullStr = formatJalaliFull(sel);
+          dayLbl.textContent = sel === todayKey ? `امروز • ${fullStr}` : fullStr;
+        }
+        const filtered = (ffState.events || []).filter((ev) => {
+          if (!ev || !ev.date) return false;
+          const cur = String(ev.country || '').toUpperCase();
+          if (prefs.currencies.length && !prefs.currencies.includes(cur)) return false;
+          const imp = String(ev.impact || '').trim();
+          if (!prefs.impacts.includes(imp)) return false;
+          const dt = new Date(ev.date);
+          if (Number.isNaN(dt.getTime())) return false;
+          const gKey = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+          return gregorianKeyToJalaliKey(gKey) === sel;
+        }).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+        if (countEl) {
+          countEl.textContent = filtered.length ? `${toPersianDigits(filtered.length)} مورد` : '۰ مورد';
+        }
+
+        if (!filtered.length) {
+          if (ffState.loading && !ffState.events.length) {
+            listEl.innerHTML = '<div class="dash-ff-empty">در حال دریافت تقویم اقتصادی...</div>';
+          } else if (ffState.error && !ffState.events.length) {
+            const isCanvas = location.origin === 'null' || /usercontent\.goog/i.test(location.hostname || '');
+            const hint = isCanvas
+              ? 'پیش‌نمایش Canvas دسترسی اینترنت خارجی را محدود می‌کند؛ روی لینک گیت‌هاب پیجز باز کنید.'
+              : 'اتصال به سرور فارکس فکتوری برقرار نشد. اینترنت/فیلترشکن را بررسی کنید یا مستقیم ببینید:';
+            listEl.innerHTML = `<div class="dash-ff-empty">${hint}<br><a class="dash-ff-link" href="https://www.forexfactory.com/calendar?day=today" target="_blank" rel="noopener noreferrer">باز کردن تقویم فارکس فکتوری ↗</a></div>`;
+          } else {
+            let rangeNote = '';
+            if (ffState.events.length) {
+              const times = ffState.events.map((x) => new Date(x.date).getTime()).filter((t) => !Number.isNaN(t));
+              if (times.length) {
+                const minD = new Date(Math.min(...times));
+                const maxD = new Date(Math.max(...times));
+                const minJ = gregorianKeyToJalaliKey(`${minD.getFullYear()}-${String(minD.getMonth()+1).padStart(2,'0')}-${String(minD.getDate()).padStart(2,'0')}`);
+                const maxJ = gregorianKeyToJalaliKey(`${maxD.getFullYear()}-${String(maxD.getMonth()+1).padStart(2,'0')}-${String(maxD.getDate()).padStart(2,'0')}`);
+                if (sel < minJ || sel > maxJ) {
+                  rangeNote = ' (فید رایگان فارکس فکتوری فقط هفته جاری را پوشش می‌دهد)';
+                }
+              }
+            }
+            listEl.innerHTML = `<div class="dash-ff-empty">برای این روز خبری مطابق فیلتر انتخاب‌شده ثبت نشده است.${rangeNote}</div>`;
+          }
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((ev) => {
+          const impRaw = String(ev.impact || '').trim();
+          const impMeta = FF_IMPACTS.find((x) => x.key === impRaw) || FF_IMPACTS[2];
+          const isHoliday = impRaw === 'Holiday';
+          const dt = new Date(ev.date);
+          const timeStr = isHoliday
+            ? 'تمام روز (تعطیلی)'
+            : toPersianDigits(`${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
+          const metaParts = [`<span>🕒 ${timeStr}</span>`];
+          if (ev.actual) metaParts.push(`<span>واقعی: <span class="ff-num-val">${escapeHtml(String(ev.actual))}</span></span>`);
+          if (ev.forecast) metaParts.push(`<span>پیش‌بینی: <span class="ff-num-val">${escapeHtml(String(ev.forecast))}</span></span>`);
+          if (ev.previous) metaParts.push(`<span>قبلی: <span class="ff-num-val">${escapeHtml(String(ev.previous))}</span></span>`);
+
+          return `<div class="dash-ff-item is-${impMeta.cls}">
+            <div class="ff-item-badges">
+              <span class="ff-cur-tag">${escapeHtml(String(ev.country || '').toUpperCase())}</span>
+              <span class="ff-impact-badge ${impMeta.cls}">${impMeta.short}</span>
+            </div>
+            <div class="ff-item-body">
+              <div class="ff-item-title">${escapeHtml(String(ev.title || ''))}</div>
+              <div class="ff-item-meta">${metaParts.join(' • ')}</div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
       function renderDashboard() {
+        renderDashboardForexFactory();
         const sel = state.ui.selectedDate;
         const today = getTodayJalaliKey();
         const dayActs = state.activities.filter((a) => a.date === sel);
@@ -8520,6 +9296,7 @@ create policy "allow_agah_sync" on public.agah_sync
           setDurationBoxes('act-dur-hour', 'act-dur-min', act.duration || '00:45:00', 45);
           setDurationBoxes('act-real-hour', 'act-real-min', act.actualDuration || '', null);
           document.getElementById('act-notes').value = act.notes || '';
+          document.getElementById('act-reminder-mins').value = (act.reminderMinutes !== null && act.reminderMinutes !== undefined) ? String(act.reminderMinutes) : '';
           document.getElementById('act-completed').checked = Boolean(act.completed);
           document.getElementById('act-repeat-box').style.display = 'none';
           document.getElementById('act-single-schedule').style.display = 'grid';
@@ -8532,6 +9309,7 @@ create policy "allow_agah_sync" on public.agah_sync
           state.ui.editingActivityId = null;
           document.getElementById('act-modal-title').textContent = 'افزودن فعالیت';
           document.getElementById('activity-form').reset();
+          const remEl = document.getElementById('act-reminder-mins'); if (remEl) remEl.value = '';
           initActivityJalaliSelects(state.ui.selectedDate);
           setDurationBoxes('act-dur-hour', 'act-dur-min', '00:45:00', 45);
           setDurationBoxes('act-real-hour', 'act-real-min', '', null);
@@ -8715,7 +9493,7 @@ create policy "allow_agah_sync" on public.agah_sync
                 <button type="button" class="dash-queue-check${a.completed ? ' checked' : ''}" aria-label="تکمیل">${a.completed ? '✓' : ''}</button>
                 <div class="dash-queue-info">
                   <span class="dash-queue-title">${escapeHtml(a.title)}</span>
-                  <span class="dash-queue-meta"><span class="cat-dot" style="background:${cat.color};"></span><span>${escapeHtml(cat.name)}</span>${a.startTime ? ` • <span>${toPersianDigits(a.startTime)}</span>` : ''}</span>
+                  <span class="dash-queue-meta"><span class="cat-dot" style="background:${cat.color};"></span><span>${escapeHtml(cat.name)}</span>${a.startTime ? ` • <span>${toPersianDigits(a.startTime)}</span>` : ''}${(a.reminderMinutes !== null && a.reminderMinutes !== undefined && !a.completed) ? ` <span class="reminder-bell-badge">🔔 ${a.reminderMinutes === 0 ? 'به موقع' : toPersianDigits(a.reminderMinutes) + 'د قبل'}</span>` : ''}</span>
                 </div>`;
               item.querySelector('.dash-queue-info')?.addEventListener('click', () => openActivityDetailModal(a.id));
               item.querySelector('.dash-queue-check').addEventListener('click', () => {
@@ -8854,6 +9632,83 @@ create policy "allow_agah_sync" on public.agah_sync
       function bindEvents() {
         document.querySelectorAll('.bottom-nav .nav-item').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
         document.getElementById('open-settings-btn')?.addEventListener('click', () => switchView('settings'));
+        document.getElementById('dash-ff-refresh-btn')?.addEventListener('click', () => fetchForexFactoryFeed(true));
+        document.getElementById('dash-ff-prev-day')?.addEventListener('click', () => {
+          const cur = ffState.selectedDate || getTodayJalaliKey();
+          ffState.selectedDate = addDaysToJalaliKey(cur, -1);
+          renderDashboardForexFactory();
+        });
+        document.getElementById('dash-ff-next-day')?.addEventListener('click', () => {
+          const cur = ffState.selectedDate || getTodayJalaliKey();
+          ffState.selectedDate = addDaysToJalaliKey(cur, 1);
+          renderDashboardForexFactory();
+        });
+        document.getElementById('dash-ff-day-lbl')?.addEventListener('click', () => {
+          ffState.selectedDate = getTodayJalaliKey();
+          renderDashboardForexFactory();
+        });
+        document.getElementById('dash-ff-filter-toggle')?.addEventListener('click', () => {
+          const prefs = loadFFPrefs();
+          prefs.filtersOpen = !prefs.filtersOpen;
+          saveFFPrefs(prefs);
+          renderFFFilterChips();
+        });
+        document.getElementById('dash-ff-currency-row')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ff-cur]');
+          if (!btn) return;
+          const cur = btn.getAttribute('data-ff-cur');
+          const prefs = loadFFPrefs();
+          if (cur === 'ALL') {
+            prefs.currencies = [];
+          } else {
+            const idx = prefs.currencies.indexOf(cur);
+            if (idx >= 0) prefs.currencies.splice(idx, 1);
+            else prefs.currencies.push(cur);
+          }
+          saveFFPrefs(prefs);
+          renderDashboardForexFactory();
+        });
+        document.getElementById('dash-ff-impact-row')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-ff-imp]');
+          if (!btn) return;
+          const imp = btn.getAttribute('data-ff-imp');
+          const prefs = loadFFPrefs();
+          const idx = prefs.impacts.indexOf(imp);
+          if (idx >= 0 && prefs.impacts.length > 1) prefs.impacts.splice(idx, 1);
+          else if (idx < 0) prefs.impacts.push(imp);
+          saveFFPrefs(prefs);
+          renderDashboardForexFactory();
+        });
+        document.getElementById('dash-ff-cfg-btn')?.addEventListener('click', () => {
+          const p = document.getElementById('dash-ff-config-panel');
+          const inp = document.getElementById('dash-ff-proxy-input');
+          if (inp) inp.value = localStorage.getItem('agah_ff_custom_proxy') || '';
+          if (p) p.classList.toggle('open');
+        });
+        document.getElementById('dash-ff-proxy-save')?.addEventListener('click', () => {
+          const inp = document.getElementById('dash-ff-proxy-input');
+          const val = (inp?.value || '').trim();
+          if (val) localStorage.setItem('agah_ff_custom_proxy', val);
+          else localStorage.removeItem('agah_ff_custom_proxy');
+          document.getElementById('dash-ff-config-panel')?.classList.remove('open');
+          fetchForexFactoryFeed(true);
+        });
+        document.getElementById('dash-ff-proxy-clear')?.addEventListener('click', () => {
+          localStorage.removeItem('agah_ff_custom_proxy');
+          const inp = document.getElementById('dash-ff-proxy-input');
+          if (inp) inp.value = '';
+          document.getElementById('dash-ff-config-panel')?.classList.remove('open');
+          fetchForexFactoryFeed(true);
+        });
+        document.getElementById('dash-ff-copy-worker')?.addEventListener('click', async () => {
+          const workerCode = `export default {\n  async fetch(request) {\n    const res = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', {\n      cf: { cacheTtl: 900, cacheEverything: true }\n    });\n    const body = await res.text();\n    return new Response(body, {\n      status: res.status,\n      headers: {\n        'content-type': 'application/json; charset=utf-8',\n        'access-control-allow-origin': '*'\n      }\n    });\n  }\n};`;
+          try {
+            await navigator.clipboard.writeText(workerCode);
+            showToast('کد Worker کپی شد');
+          } catch {
+            showToast('کپی خودکار پشتیبانی نشد');
+          }
+        });
         document.getElementById('open-reports-btn')?.addEventListener('click', () => switchView('reports'));
         document.getElementById('open-notes-btn')?.addEventListener('click', () => { renderNotes(); switchView('notes'); });
         document.getElementById('header-occ-tab')?.addEventListener('click', () => {
@@ -9219,9 +10074,20 @@ create policy "allow_agah_sync" on public.agah_sync
             if (realSecTotal > 0) realDur = formatSecondsToHHMMSS(realSecTotal);
           }
 
+          const remRaw = (document.getElementById('act-reminder-mins')?.value || '').trim();
+          const reminderMinutes = remRaw !== '' ? Number(remRaw) : null;
+          if (reminderMinutes !== null && !startTime) {
+            showToast('برای فعال شدن یادآور، ساعت شروع کار را هم وارد کنید');
+            return;
+          }
+          if (reminderMinutes !== null && 'Notification' in window && Notification.permission === 'default') {
+            try { Notification.requestPermission().catch(() => {}); } catch {}
+          }
+
           const payload = {
             title, date: dateVal, categoryId: catObj.id, categoryName: catObj.name, categoryColor: catObj.color,
             startTime, duration: durVal, actualDuration: realDur, notes: document.getElementById('act-notes').value.trim(),
+            reminderMinutes,
             subtasks: editingSubtasks.map((s) => ({ ...s })),
             completed: document.getElementById('act-completed').checked, updatedAt: new Date().toISOString(),
           };
@@ -9482,6 +10348,24 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('auth-signup-btn')?.addEventListener('click', () => handleAuthSubmit('signup'));
         document.getElementById('auth-logout-btn')?.addEventListener('click', handleAuthLogout);
         document.getElementById('sync-now-btn')?.addEventListener('click', () => syncWithSupabase(true));
+        document.getElementById('rem-alert-dismiss-btn')?.addEventListener('click', () => closeModal('reminder-alert-modal'));
+        document.getElementById('rem-alert-snooze-btn')?.addEventListener('click', () => {
+          if (activeReminderActId) {
+            const sm = getReminderMap(REM_SNOOZE_KEY);
+            sm[activeReminderActId] = Date.now() + (5 * 60 * 1000);
+            setReminderMap(REM_SNOOZE_KEY, sm);
+            showToast('۵ دقیقه دیگر دوباره یادآوری می‌شود');
+          }
+          closeModal('reminder-alert-modal');
+        });
+        document.getElementById('rem-alert-open-btn')?.addEventListener('click', () => {
+          closeModal('reminder-alert-modal');
+          if (activeReminderActId && typeof openActivityDetailModal === 'function') {
+            openActivityDetailModal(activeReminderActId);
+          } else {
+            switchView('plan');
+          }
+        });
         document.getElementById('export-backup-btn').addEventListener('click', exportBackup);
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
         document.getElementById('import-backup-input').addEventListener('change', (e) => {
@@ -9565,9 +10449,195 @@ create policy "allow_agah_sync" on public.agah_sync
         }
       }
 
+      let capChannelReady = false;
+      function hashActIdToInt(str) {
+        let h = 0;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        }
+        return (Math.abs(h) % 2147483000) + 1;
+      }
+
+      async function syncAllCapacitorReminders() {
+        try {
+          const cap = window.Capacitor;
+          const LN = (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform())
+            ? cap.Plugins?.LocalNotifications
+            : null;
+          if (!LN) return;
+
+          const perm = await LN.checkPermissions();
+          if (perm.display !== 'granted') {
+            const req = await LN.requestPermissions();
+            if (req.display !== 'granted') return;
+          }
+
+          if (!capChannelReady && typeof LN.createChannel === 'function') {
+            try {
+              await LN.createChannel({
+                id: 'agah_reminders',
+                name: 'یادآورهای پلنر آگاه',
+                description: 'اعلان زمان‌بندی‌شده فعالیت‌ها',
+                importance: 5,
+                visibility: 1,
+                sound: 'default',
+                vibration: true
+              });
+            } catch {}
+            capChannelReady = true;
+          }
+
+          const pending = await LN.getPending().catch(() => ({ notifications: [] }));
+          const pendingIds = (pending.notifications || []).map((n) => ({ id: n.id }));
+          if (pendingIds.length) {
+            await LN.cancel({ notifications: pendingIds }).catch(() => {});
+          }
+
+          const nowMs = Date.now();
+          const toSchedule = [];
+          for (const act of (state.activities || [])) {
+            if (!act || act.completed || act.skipped || !act.startTime) continue;
+            if (act.reminderMinutes === null || act.reminderMinutes === undefined) continue;
+            const evDate = jalaliKeyToDateObj(act.date, act.startTime);
+            if (!evDate) continue;
+            const trigMs = evDate.getTime() - (Number(act.reminderMinutes) * 60 * 1000);
+            if (trigMs <= nowMs + 2000) continue;
+            const remTxt = act.reminderMinutes === 0
+              ? 'زمان شروع کار فرا رسید'
+              : `${toPersianDigits(act.reminderMinutes)} دقیقه تا شروع`;
+            toSchedule.push({
+              id: hashActIdToInt(act.id),
+              title: `🔔 یادآور: ${act.title}`,
+              body: `ساعت ${toPersianDigits(act.startTime)} • ${remTxt}`,
+              channelId: 'agah_reminders',
+              schedule: { at: new Date(trigMs), allowWhileIdle: true },
+              extra: { actId: act.id }
+            });
+          }
+
+          if (toSchedule.length) {
+            await LN.schedule({ notifications: toSchedule });
+          }
+        } catch {}
+      }
+
+      const REM_FIRED_KEY = 'agah_fired_reminders_v1';
+      const REM_SNOOZE_KEY = 'agah_snooze_reminders_v1';
+      let activeReminderActId = null;
+
+      function jalaliKeyToDateObj(jKey, hhmm) {
+        const p = parseJalaliKey(jKey);
+        if (!p) return null;
+        const g = d2g(j2d(p.jy, p.jm, p.jd));
+        const [hh, mm] = String(hhmm || '00:00').split(':').map(Number);
+        if (Number.isNaN(hh) || Number.isNaN(mm)) return null;
+        return new Date(g.gy, g.gm - 1, g.gd, hh, mm, 0, 0);
+      }
+
+      function playReminderChime() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const playTone = (freq, startAt, dur) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, startAt);
+            gain.gain.setValueAtTime(0.001, startAt);
+            gain.gain.exponentialRampToValueAtTime(0.18, startAt + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, startAt + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startAt);
+            osc.stop(startAt + dur);
+          };
+          const t0 = ctx.currentTime;
+          playTone(659.25, t0, 0.25);
+          playTone(880, t0 + 0.18, 0.35);
+          setTimeout(() => { try { ctx.close(); } catch {} }, 900);
+        } catch {}
+      }
+
+      function getReminderMap(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          const obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === 'object' ? obj : {};
+        } catch { return {}; }
+      }
+
+      function setReminderMap(key, obj) {
+        try { localStorage.setItem(key, JSON.stringify(obj)); } catch {}
+      }
+
+      function triggerReminderAlert(act, isSnoozed = false) {
+        activeReminderActId = act.id;
+        const titleEl = document.getElementById('rem-alert-title');
+        const timeEl = document.getElementById('rem-alert-time');
+        if (titleEl) titleEl.textContent = act.title;
+        if (timeEl) {
+          const remTxt = isSnoozed
+            ? 'یادآوری مجدد (۵ دقیقه گذشته)'
+            : (act.reminderMinutes === 0 ? 'زمان شروع کار فرا رسید' : `${toPersianDigits(act.reminderMinutes)} دقیقه تا شروع`);
+          timeEl.textContent = `ساعت ${toPersianDigits(act.startTime)} • ${remTxt}`;
+        }
+        playReminderChime();
+        openModal('reminder-alert-modal');
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(`🔔 یادآور: ${act.title}`, {
+              body: `ساعت ${toPersianDigits(act.startTime)} — پلنر آگاه`,
+              tag: 'agah-rem-' + act.id
+            });
+          } catch {}
+        }
+      }
+
+      function checkDueReminders(nowDate) {
+        if (!state || !Array.isArray(state.activities) || !state.activities.length) return;
+        const nowMs = (nowDate || new Date()).getTime();
+        const firedMap = getReminderMap(REM_FIRED_KEY);
+        const snoozeMap = getReminderMap(REM_SNOOZE_KEY);
+        let firedChanged = false;
+        let snoozeChanged = false;
+
+        for (const act of state.activities) {
+          if (!act || act.completed || act.skipped || !act.startTime) continue;
+
+          const snoozeUntil = Number(snoozeMap[act.id] || 0);
+          if (snoozeUntil && nowMs >= snoozeUntil) {
+            delete snoozeMap[act.id];
+            snoozeChanged = true;
+            setReminderMap(REM_SNOOZE_KEY, snoozeMap);
+            triggerReminderAlert(act, true);
+            return;
+          }
+
+          if (act.reminderMinutes === null || act.reminderMinutes === undefined) continue;
+          const evDate = jalaliKeyToDateObj(act.date, act.startTime);
+          if (!evDate) continue;
+          const evMs = evDate.getTime();
+          const trigMs = evMs - (Number(act.reminderMinutes) * 60 * 1000);
+          const fireSig = `${act.id}@${act.date}@${act.startTime}@${act.reminderMinutes}`;
+
+          if (nowMs >= trigMs && nowMs <= evMs + (30 * 60 * 1000) && !firedMap[fireSig]) {
+            firedMap[fireSig] = nowMs;
+            firedChanged = true;
+            setReminderMap(REM_FIRED_KEY, firedMap);
+            triggerReminderAlert(act, false);
+            return;
+          }
+        }
+        if (firedChanged) setReminderMap(REM_FIRED_KEY, firedMap);
+        if (snoozeChanged) setReminderMap(REM_SNOOZE_KEY, snoozeMap);
+      }
+
       function tickClockAndTimer() {
         const n = updateDeviceClockOnly();
         try { updateLiveTimelineLapse(n); } catch {}
+        try { checkDueReminders(n); } catch {}
         try {
           if (state.activeTimer && !state.activeTimer.paused) {
             const elapsed = getTimerElapsedSec();
@@ -9635,6 +10705,7 @@ create policy "allow_agah_sync" on public.agah_sync
         renderAll();
         initFocusMusic();
         tickClockAndTimer();
+        syncAllCapacitorReminders();
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
