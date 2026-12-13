@@ -10785,7 +10785,7 @@ create policy "allow_agah_sync" on public.agah_sync
 
       function agahIsNewerVersion(remoteVersion, localVersion) {
         const parse = (value) => {
-          const match = String(value || '').match(/(\\d+)\\.(\\d+)\\.(\\d+)/);
+          const match = String(value || '').match(/(\d+)\.(\d+)\.(\d+)/);
           return match ? match.slice(1).map(Number) : null;
         };
         const remote = parse(remoteVersion), local = parse(localVersion);
@@ -10822,7 +10822,7 @@ create policy "allow_agah_sync" on public.agah_sync
         card.append(title, summary);
         if (release.body) {
           const notes = document.createElement('p');
-          notes.textContent = String(release.body).replace(/\\r/g, '').slice(0, 700);
+          notes.textContent = String(release.body).replace(/\r/g, '').slice(0, 700);
           notes.style.cssText = 'white-space:pre-wrap;max-height:120px;overflow:auto;margin:0 0 16px;color:var(--text-muted,#64748b);font-size:13px;line-height:1.7';
           card.append(notes);
         }
