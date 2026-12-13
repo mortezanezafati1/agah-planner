@@ -143,7 +143,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
         run: |
-          gh release create "v$ANDROID_APP_VERSION" Agah-Planner.apk             --target "$GITHUB_SHA"             --title "پلنر آگاه نسخهٔ $ANDROID_APP_VERSION"             --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
+          gh release create "v$ANDROID_APP_VERSION" Agah-Planner.apk \
+            --target "$GITHUB_SHA" \
+            --title "پلنر آگاه نسخهٔ $ANDROID_APP_VERSION" \
+            --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
 
       - name: Send update push to opted-in users
         env:
