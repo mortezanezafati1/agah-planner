@@ -23,7 +23,7 @@ jobs:
           mkdir -p www
           cp index.html manifest.webmanifest icon-192.png icon-512.png www/
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
           npx cap init "پلنر آگاه" "ir.agah.planner" --web-dir www
           npx cap add android
           python3 - << 'PY'
