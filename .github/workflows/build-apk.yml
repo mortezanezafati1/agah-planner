@@ -117,7 +117,7 @@ jobs:
           import re
           from pathlib import Path
           text = Path("index.html").read_text()
-          match = re.search(r"APP_VERSION\\s*=\\s*['\"]([^'\"]+)['\"]", text)
+          match = re.search(r"APP_VERSION\s*=\s*['\"]([^'\"]+)['\"]", text)
           if not match:
               raise SystemExit("APP_VERSION was not found in index.html")
           print(match.group(1))
