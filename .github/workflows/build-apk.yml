@@ -34,15 +34,35 @@ jobs:
           open(p, "w").write(txt)
           PY
           npx cap sync android
+          python3 - << 'PY'
+          import re
+          sp = "android/app/src/main/res/values/strings.xml"
+          stxt = open(sp, encoding="utf-8").read()
+          stxt = re.sub(r'(<string name="app_name">)(.*?)(</string>)', r'\1پلنر آگاه\3', stxt)
+          stxt = re.sub(r'(<string name="title_activity_main">)(.*?)(</string>)', r'\1پلنر آگاه\3', stxt)
+          open(sp, "w", encoding="utf-8").write(stxt)
+          PY
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
+            mkdir -p android/app/src/main/res/$dir
+            cp icon-192.png android/app/src/main/res/$dir/ic_launcher.png
+            cp icon-192.png android/app/src/main/res/$dir/ic_launcher_round.png
+          done
+          for dir in mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p android/app/src/main/res/$dir
+            cp icon-512.png android/app/src/main/res/$dir/ic_launcher.png
+            cp icon-512.png android/app/src/main/res/$dir/ic_launcher_round.png
+          done
 
       - name: Build Debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/Agah_Planner.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Agah-Planner-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/Agah_Planner.apk
