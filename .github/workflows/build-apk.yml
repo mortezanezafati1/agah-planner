@@ -10,6 +10,12 @@ on:
       - sw.js
       - icon-*.png
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the APK release and send update notifications
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -149,7 +155,15 @@ jobs:
           ./gradlew assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../Agah-Planner.apk
 
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agah-Planner-${{ env.ANDROID_APP_VERSION }}-signed-apk
+          path: Agah-Planner.apk
+          retention-days: 7
+
       - name: Publish APK release
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
@@ -160,6 +174,7 @@ jobs:
             --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
 
       - name: Send update push to opted-in users
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
         env:
           FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
           ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
