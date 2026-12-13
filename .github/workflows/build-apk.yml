@@ -66,7 +66,7 @@ jobs:
           Path("android/app/google-services.json").write_bytes(
               base64.b64decode(os.environ["FIREBASE_GOOGLE_SERVICES_JSON_BASE64"])
           )
-          Path("android/app/upload-key.jks").write_bytes(
+          Path("android/app/upload-key.p12").write_bytes(
               base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"])
           )
           root = Path("android/build.gradle")
@@ -90,7 +90,8 @@ jobs:
               """android {
               signingConfigs {
                   release {
-                      storeFile file("upload-key.jks")
+                      storeFile file("upload-key.p12")
+                      storeType "PKCS12"
                       storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
                       keyAlias System.getenv("ANDROID_KEY_ALIAS")
                       keyPassword System.getenv("ANDROID_KEY_PASSWORD")
@@ -121,7 +122,7 @@ jobs:
               raise SystemExit("Could not configure the Google Services Gradle plugin")
           app.write_text(app_text)
           PY
-          chmod 600 android/app/upload-key.jks
+          chmod 600 android/app/upload-key.p12
           npx cap sync android
           APP_VERSION="$(python3 - <<'PY'
           import re
