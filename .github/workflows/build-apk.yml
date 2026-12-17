@@ -49,8 +49,8 @@ jobs:
           # 1. Set versionCode 291 and versionName "2.90.2" in android/app/build.gradle
           gradle_path = Path("android/app/build.gradle")
           gradle_text = gradle_path.read_text(encoding="utf-8")
-          gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 288", gradle_text, count=1)
-          gradle_text = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.88.0"', gradle_text, count=1)
+          gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 291", gradle_text, count=1)
+          gradle_text = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.90.2"', gradle_text, count=1)
           gradle_path.write_text(gradle_text, encoding="utf-8")
 
           # 2. Set app_name and title_activity_main to پلنر آگاه in strings.xml
