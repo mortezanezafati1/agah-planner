@@ -46,7 +46,7 @@ jobs:
           import re
           from pathlib import Path
 
-          # 1. Set versionCode 288 and versionName "2.88.0" in android/app/build.gradle
+          # 1. Set versionCode 291 and versionName "2.90.2" in android/app/build.gradle
           gradle_path = Path("android/app/build.gradle")
           gradle_text = gradle_path.read_text(encoding="utf-8")
           gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 288", gradle_text, count=1)
@@ -108,7 +108,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Agah-Planner-APK-v2.88.0
+          name: Agah-Planner-APK-v2.90.2
           path: Agah_Planner.apk
           retention-days: 30
 
