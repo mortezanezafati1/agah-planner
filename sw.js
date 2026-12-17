@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agah-planner-v2.79.0';
+const CACHE_NAME = 'agah-planner-v2.90.4';
 const ASSETS = [
   './',
   './index.html',
@@ -8,43 +8,103 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-  const reqUrl = new URL(event.request.url);
-  if (reqUrl.origin !== self.location.origin) return;
-
   event.respondWith(
-    fetch(event.request)
-      .then((networkRes) => {
-        if (networkRes && networkRes.ok) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return networkRes;
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
+
+// دریافت اعلان Web Push واقعی از سرور (حتی وقتی برنامه بسته است)
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'پلنر آگاه',
+    body: 'یادآور برنامه روزانه شما',
+    tag: 'agah-push',
+    taskId: null
+  };
+  if (event.data) {
+    try {
+      payload = { ...payload, ...event.data.json() };
+    } catch {
+      payload.body = event.data.text();
+    }
+  }
+  const options = {
+    body: payload.body,
+    icon: './icon-192.png',
+    badge: './icon-192.png',
+    vibrate: [200, 100, 200],
+    dir: 'rtl',
+    lang: 'fa',
+    tag: payload.tag || 'agah-reminder',
+    renotify: true,
+    requireInteraction: true,
+    data: { taskId: payload.taskId, url: './index.html' },
+    actions: payload.taskId
+      ? [
+          { action: 'complete', title: '✅ انجام شد' },
+          { action: 'snooze', title: '⏰ ۱۰ دقیقه بعد' }
+        ]
+      : [{ action: 'open', title: 'باز کردن پلنر' }]
+  };
+  event.waitUntil(self.registration.showNotification(payload.title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const action = event.action;
+  const taskId = event.notification.data && event.notification.data.taskId;
+
+  if (action === 'snooze' && taskId) {
+    event.waitUntil(
+      new Promise((resolve) => {
+        setTimeout(() => {
+          self.registration.showNotification(event.notification.title, {
+            body: 'یادآور مجدد: ' + event.notification.body,
+            icon: './icon-192.png',
+            badge: './icon-192.png',
+            vibrate: [200, 100, 200],
+            dir: 'rtl',
+            lang: 'fa',
+            tag: 'snooze-' + taskId,
+            data: { taskId, url: './index.html' },
+            actions: [{ action: 'complete', title: '✅ انجام شد' }]
+          }).then(resolve);
+        }, 10 * 60 * 1000);
       })
-      .catch(() =>
-        caches.match(event.request).then((cached) => {
-          if (cached) return cached;
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
+    );
+    return;
+  }
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.focus();
+          if (action === 'complete' && taskId) {
+            client.postMessage({ type: 'COMPLETE_TASK', taskId });
           }
-          return Response.error();
-        })
-      )
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow('./index.html');
+      }
+    })
   );
 });
