@@ -97,47 +97,50 @@ jobs:
             cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
           done
 
-          # 5. Configure black splash screen with Agah Planner logo
+          # 5. Configure black splash screen with Agah Planner logo (real PNGs, no XML layer-list/inset)
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet pillow || python3 -m pip install --quiet --break-system-packages pillow
+          rm -f android/app/src/main/res/drawable/splash.xml
+          rm -f android/app/src/main/res/drawable/agah_splash_icon_padded.xml
           mkdir -p android/app/src/main/res/drawable-nodpi
-          mkdir -p android/app/src/main/res/drawable
-          cp icon-512.png android/app/src/main/res/drawable-nodpi/agah_splash_logo.png
-          rm -f android/app/src/main/res/drawable*/splash.png
-
-          cat <<'EOF' > android/app/src/main/res/drawable/splash.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item>
-                  <color android:color="#000000" />
-              </item>
-              <item
-                  android:width="160dp"
-                  android:height="160dp"
-                  android:gravity="center">
-                  <bitmap
-                      android:gravity="fill"
-                      android:src="@drawable/agah_splash_logo" />
-              </item>
-          </layer-list>
-          EOF
-
-          cat <<'EOF' > android/app/src/main/res/drawable/agah_splash_icon_padded.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <inset xmlns:android="http://schemas.android.com/apk/res/android"
-              android:drawable="@drawable/agah_splash_logo"
-              android:inset="18%" />
-          EOF
 
           python3 - <<'PY'
           import re
           from pathlib import Path
+          from PIL import Image
 
+          resample = getattr(Image, "Resampling", Image).LANCZOS
+          icon = Image.open("icon-512.png").convert("RGBA")
+
+          # Generate transparent-padded 512x512 RGBA PNG at drawable-nodpi/agah_splash_icon.png
+          nodpi_dir = Path("android/app/src/main/res/drawable-nodpi")
+          nodpi_dir.mkdir(parents=True, exist_ok=True)
+          splash_icon = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
+          icon_scaled = icon.copy()
+          icon_scaled.thumbnail((320, 320), resample)
+          ix = (512 - icon_scaled.width) // 2
+          iy = (512 - icon_scaled.height) // 2
+          splash_icon.paste(icon_scaled, (ix, iy), icon_scaled)
+          splash_icon.save(nodpi_dir / "agah_splash_icon.png", "PNG")
+
+          # Replace every existing drawable*/splash.png with pure-black RGB PNG of exact same dimensions
+          res_dir = Path("android/app/src/main/res")
+          for splash_path in sorted(res_dir.glob("drawable*/splash.png")):
+              with Image.open(splash_path) as orig:
+                  w, h = orig.size
+              bg = Image.new("RGB", (w, h), (0, 0, 0))
+              target = max(1, int(min(w, h) * 0.35))
+              logo = icon.copy()
+              logo.thumbnail((target, target), resample)
+              lx = (w - logo.width) // 2
+              ly = (h - logo.height) // 2
+              bg.paste(logo, (lx, ly), logo)
+              bg.save(splash_path, "PNG")
+
+          # Update styles.xml cleanly
           launch_style = """    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
                   <item name="android:background">@drawable/splash</item>
-                  <item name="android:windowBackground">@drawable/splash</item>
-                  <item name="android:statusBarColor">#000000</item>
-                  <item name="android:navigationBarColor">#000000</item>
                   <item name="windowSplashScreenBackground">#000000</item>
-                  <item name="windowSplashScreenAnimatedIcon">@drawable/agah_splash_icon_padded</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/agah_splash_icon</item>
                   <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
               </style>"""
 
