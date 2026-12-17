@@ -46,11 +46,11 @@ jobs:
           import re
           from pathlib import Path
 
-          # 1. Set versionCode 291 and versionName "2.90.2" in android/app/build.gradle
+          # 1. Set versionCode 292 and versionName "2.90.4" in android/app/build.gradle
           gradle_path = Path("android/app/build.gradle")
           gradle_text = gradle_path.read_text(encoding="utf-8")
-          gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 291", gradle_text, count=1)
-          gradle_text = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.90.2"', gradle_text, count=1)
+          gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 292", gradle_text, count=1)
+          gradle_text = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.90.4"', gradle_text, count=1)
           gradle_path.write_text(gradle_text, encoding="utf-8")
 
           # 2. Set app_name and title_activity_main to پلنر آگاه in strings.xml
@@ -108,7 +108,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Agah-Planner-APK-v2.90.2
+          name: Agah-Planner-APK-v2.90.4
           path: Agah_Planner.apk
           retention-days: 30
 
