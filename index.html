@@ -4408,7 +4408,7 @@
 
     <main class="main-content">
       <!-- VIEW 1: DASHBOARD -->
-      <section id="view-dashboard" class="view-panel">
+      <section id="view-dashboard" class="view-panel active">
 
         <!-- Quick-Access Square Tiles -->
         <div class="dash-tools-card">
@@ -5258,7 +5258,7 @@
       </section>
 
       <!-- VIEW: FULL-PAGE NOTE EDITOR -->
-      <section id="view-note-editor" class="view-panel active">
+      <section id="view-note-editor" class="view-panel">
         <div class="card" style="padding:14px; display:flex; flex-direction:column; gap:12px;">
           <div class="card-header" style="margin-bottom:0;">
             <h2 id="note-modal-title" class="card-title" style="font-size:17px;">یادداشت جدید</h2>
@@ -5306,7 +5306,7 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav" aria-label="منوی اصلی">
-      <button type="button" class="nav-item" data-view="dashboard">
+      <button type="button" class="nav-item active" data-view="dashboard">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="7" height="9" rx="2"></rect><rect x="14" y="3" width="7" height="5" rx="2"></rect><rect x="14" y="12" width="7" height="9" rx="2"></rect><rect x="3" y="16" width="7" height="5" rx="2"></rect></svg>
         <span>داشبورد</span>
       </button>
@@ -6066,7 +6066,7 @@
       /* =========================================================
          3. DATA MODEL, MIGRATION & INDEXEDDB + LOCALSTORAGE
          ========================================================= */
-      const APP_VERSION = '2.90.2';
+      const APP_VERSION = '2.90.3';
       const SCHEMA_VERSION = 2;
       const DB_NAME = 'AgahPlannerDB';
       const STORE_NAME = 'app_state';
@@ -10425,6 +10425,7 @@ create policy "allow_agah_sync" on public.agah_sync
           openModal('exit-confirm-modal');
         });
         bindEvents();
+        switchView('dashboard', true);
         renderAll();
         initFocusMusic();
         tickClockAndTimer();
