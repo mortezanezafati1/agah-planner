@@ -8613,10 +8613,11 @@ create policy "allow_agah_sync" on public.agah_sync
         updateSyncStatusUI();
 
         const fname = document.getElementById('backup-filename-input');
-        if (!fname.value) fname.value = `Agah_Planner_Backup_${getTodayJalaliKey()}_v${APP_VERSION}.json`;
+        if (fname && !fname.value) fname.value = `Agah_Planner_Backup_${getTodayJalaliKey()}_v${APP_VERSION}.json`;
 
         const catList = document.getElementById('settings-categories-list');
-        catList.innerHTML = '';
+        if (!catList) return;
+    catList.innerHTML = '';
         state.categories.forEach((c) => {
           const row = document.createElement('div');
           row.className = 'activity-card';
@@ -9266,7 +9267,7 @@ create policy "allow_agah_sync" on public.agah_sync
       async function exportBackup() {
         const payload = {
           BackupMetadata: { appName: 'AGAH PLANNER', appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), exportedJalaliDate: getTodayJalaliKey() },
-          Activities: state.activities, Categories: state.categories, recurringRules: state.recurringRules, habits: state.habits, timeLogs: state.timeLogs, DailyReviews: state.reviews, weeklyReviews: state.weeklyReviews, Settings: state.settings, timerPrefs: state.timerPrefs, pomoCompleted: state.pomoCompleted,
+          notes: state.notes || [], noteCategories: state.noteCategories || [], videoReviews: state.videoReviews || [], Activities: state.activities, Categories: state.categories, recurringRules: state.recurringRules, habits: state.habits, timeLogs: state.timeLogs, DailyReviews: state.reviews, weeklyReviews: state.weeklyReviews, Settings: state.settings, timerPrefs: state.timerPrefs, pomoCompleted: state.pomoCompleted,
         };
         const jsonStr = JSON.stringify(payload, null, 2);
         const fname = (document.getElementById('backup-filename-input').value || '').trim() || `Agah_Planner_Backup_${getTodayJalaliKey()}_v${APP_VERSION}.json`;
@@ -9279,7 +9280,7 @@ create policy "allow_agah_sync" on public.agah_sync
         }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([jsonStr], { type: 'application/json' }));
-        a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+        a.download = fname; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); }, 1500);
         showToast('فایل پشتیبان دانلود شد');
       }
 
@@ -9952,8 +9953,8 @@ create policy "allow_agah_sync" on public.agah_sync
         document.getElementById('set-week-start').addEventListener('change', (e) => { state.settings.weekStartDay = Number(e.target.value); persistState(); renderReports(); });
         document.getElementById('set-timezone').addEventListener('change', (e) => { state.settings.timezone = e.target.value; persistState(); renderAll(); });
         document.getElementById('set-show-gaps').addEventListener('change', (e) => { state.settings.showTimelineGaps = e.target.checked; persistState(); renderPlanView(); });
-        document.getElementById('add-cat-btn').addEventListener('click', () => { state.ui.editingCategoryId = null; document.getElementById('cat-modal-title').textContent = 'دسته‌بندی جدید'; document.getElementById('category-form').reset(); openModal('category-modal'); });
-        document.getElementById('category-form').addEventListener('submit', (e) => {
+        document.getElementById('add-cat-btn')?.addEventListener('click', () => { state.ui.editingCategoryId = null; document.getElementById('cat-modal-title').textContent = 'دسته‌بندی جدید'; document.getElementById('category-form').reset(); openModal('category-modal'); });
+        document.getElementById('category-form')?.addEventListener('submit', (e) => {
           e.preventDefault();
           const name = document.getElementById('cat-name-input').value.trim(), color = document.getElementById('cat-color-input').value;
           if (!name) return;
