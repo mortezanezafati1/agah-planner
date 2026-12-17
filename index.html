@@ -9064,9 +9064,16 @@ create policy "allow_agah_sync" on public.agah_sync
         '02-30': 'شهادت امام رضا (ع)',
         '03-17': 'میلاد پیامبر اکرم (ص) و امام جعفر صادق (ع)',
         '06-03': 'شهادت حضرت فاطمه زهرا (س)',
-        '07-13': 'میلاد امام علی (ع) و روز پدر',
-        '07-27': 'مبعث پیامبر اکرم (ص)',
-        '08-15': 'میلاد امام زمان (عج)',
+        '06-20': 'ولادت حضرت فاطمه زهرا (س) و روز مادر',
+        '07-13': 'ولادت امام علی (ع) و روز پدر (تعطیل رسمی)',
+        '07-15': 'وفات حضرت زینب (س)',
+        '07-25': 'شهادت امام موسی کاظم (ع)',
+        '07-27': 'مبعث پیامبر اکرم (ص) (تعطیل رسمی)',
+        '08-03': 'ولادت امام حسین (ع) و روز پاسدار',
+        '08-04': 'ولادت حضرت ابوالفضل العباس (ع) و روز جانباز',
+        '08-05': 'ولادت امام زین‌العابدین (ع)',
+        '08-11': 'ولادت حضرت علی اکبر (ع) و روز جوان',
+        '08-15': 'ولادت امام زمان (عج) (تعطیل رسمی)',
         '09-21': 'شهادت امام علی (ع)',
         '10-01': 'عید سعید فطر',
         '10-25': 'شهادت امام جعفر صادق (ع)',
@@ -9076,10 +9083,37 @@ create policy "allow_agah_sync" on public.agah_sync
       const GREG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       const HIJRI_MONTHS = ['محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی', 'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذیقعده', 'ذیحجه'];
 
+      const IRAN_HIJRI_MONTH_STARTS = [
+        [2026, 3, 21, 1447, 10],
+        [2026, 4, 19, 1447, 11],
+        [2026, 5, 18, 1447, 12],
+        [2026, 6, 16, 1448, 1],
+        [2026, 7, 16, 1448, 2],
+        [2026, 8, 14, 1448, 3],
+        [2026, 9, 13, 1448, 4],
+        [2026, 10, 12, 1448, 5],
+        [2026, 11, 11, 1448, 6],
+        [2026, 12, 11, 1448, 7],
+        [2027, 1, 10, 1448, 8],
+        [2027, 2, 8, 1448, 9],
+        [2027, 3, 10, 1448, 10],
+      ];
+
       function getHijriPartsFromGreg(gy, gm, gd) {
-        const dt = new Date(Date.UTC(gy, gm - 1, gd, 12, 0, 0));
+        const targetUtc = Date.UTC(gy, gm - 1, gd, 12, 0, 0);
+        for (let i = 0; i < IRAN_HIJRI_MONTH_STARTS.length - 1; i++) {
+          const [sy, sm, sd, hy, hm] = IRAN_HIJRI_MONTH_STARTS[i];
+          const [ny, nm, nd] = IRAN_HIJRI_MONTH_STARTS[i + 1];
+          const startUtc = Date.UTC(sy, sm - 1, sd, 12, 0, 0);
+          const nextUtc = Date.UTC(ny, nm - 1, nd, 12, 0, 0);
+          if (targetUtc >= startUtc && targetUtc < nextUtc) {
+            const hd = Math.round((targetUtc - startUtc) / 86400000) + 1;
+            return { hy, hm, hd };
+          }
+        }
+        const dt = new Date(targetUtc);
         try {
-          const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(dt);
+          const parts = new Intl.DateTimeFormat('en-u-ca-islamic-civil', { year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(dt);
           const hy = Number((parts.find((p) => p.type === 'year') || {}).value || 0);
           const hm = Number((parts.find((p) => p.type === 'month') || {}).value || 0);
           const hd = Number((parts.find((p) => p.type === 'day') || {}).value || 0);
