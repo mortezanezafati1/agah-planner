@@ -10217,28 +10217,29 @@ create policy "allow_agah_sync" on public.agah_sync
             await LN.cancel({ notifications: pendingIds }).catch(() => {});
           }
 
-          const nowMs = Date.now();
-          const toSchedule = [];
+          const nowMs = Date.now(); const maxWindowMs = nowMs + (7 * 24 * 60 * 60 * 1000); const MAX_CAP_NOTIFS = 80;
+    const candidates = [];
+          let toSchedule = [];
           for (const act of (state.activities || [])) {
             if (!act || act.completed || act.skipped || !act.startTime) continue;
             if (act.reminderMinutes === null || act.reminderMinutes === undefined) continue;
             const evDate = jalaliKeyToDateObj(act.date, act.startTime);
             if (!evDate) continue;
             const trigMs = evDate.getTime() - (Number(act.reminderMinutes) * 60 * 1000);
-            if (trigMs <= nowMs + 2000) continue;
+            if (trigMs <= nowMs + 2000) continue; if (trigMs > maxWindowMs) continue;
             const remTxt = act.reminderMinutes === 0
               ? 'زمان شروع کار فرا رسید'
               : `${toPersianDigits(act.reminderMinutes)} دقیقه تا شروع`;
-            toSchedule.push({
+            candidates.push({ trigMs, notif: {
               id: hashActIdToInt(act.id),
               title: `🔔 یادآور: ${act.title}`,
               body: `ساعت ${toPersianDigits(act.startTime)} • ${remTxt}`,
               channelId: 'agah_reminders',
               schedule: { at: new Date(trigMs), allowWhileIdle: true },
               extra: { actId: act.id }
-            });
+          }   });
           }
-
+    candidates.sort((a, b) => a.trigMs - b.trigMs); toSchedule = candidates.slice(0, MAX_CAP_NOTIFS).map((c) => c.notif);
           if (toSchedule.length) {
             await LN.schedule({ notifications: toSchedule });
           }
