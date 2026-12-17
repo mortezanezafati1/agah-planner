@@ -195,13 +195,19 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
         run: |
-          gh release create "v$ANDROID_APP_VERSION" Agah-Planner.apk \
-            --target "$GITHUB_SHA" \
-            --title "پلنر آگاه نسخهٔ $ANDROID_APP_VERSION" \
-            --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
-
+          if gh release view "v$ANDROID_APP_VERSION" >/dev/null 2>&1; then
+            echo "Release v$ANDROID_APP_VERSION already exists; skipping release creation and push notification."
+              echo "RELEASE_CREATED=false" >> "$GITHUB_ENV"
+            else
+              gh release create "v$ANDROID_APP_VERSION" Agah-Planner.apk \
+                --target "$GITHUB_SHA" \
+                --title "پلنر آگاه نسخهٔ $ANDROID_APP_VERSION" \
+                --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
+              echo "RELEASE_CREATED=true" >> "$GITHUB_ENV"
+            fi
+            
       - name: Send update push to opted-in users
-        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && env.RELEASE_CREATED == 'true'
         env:
           FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
           ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
