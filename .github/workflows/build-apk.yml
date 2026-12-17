@@ -97,6 +97,72 @@ jobs:
             cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
           done
 
+          # 5. Configure black splash screen with Agah Planner logo
+          mkdir -p android/app/src/main/res/drawable-nodpi
+          mkdir -p android/app/src/main/res/drawable
+          cp icon-512.png android/app/src/main/res/drawable-nodpi/agah_splash_logo.png
+          rm -f android/app/src/main/res/drawable*/splash.png
+
+          cat <<'EOF' > android/app/src/main/res/drawable/splash.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item>
+                  <color android:color="#000000" />
+              </item>
+              <item
+                  android:width="160dp"
+                  android:height="160dp"
+                  android:gravity="center">
+                  <bitmap
+                      android:gravity="fill"
+                      android:src="@drawable/agah_splash_logo" />
+              </item>
+          </layer-list>
+          EOF
+
+          cat <<'EOF' > android/app/src/main/res/drawable/agah_splash_icon_padded.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <inset xmlns:android="http://schemas.android.com/apk/res/android"
+              android:drawable="@drawable/agah_splash_logo"
+              android:inset="18%" />
+          EOF
+
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          launch_style = """    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@drawable/splash</item>
+                  <item name="android:windowBackground">@drawable/splash</item>
+                  <item name="android:statusBarColor">#000000</item>
+                  <item name="android:navigationBarColor">#000000</item>
+                  <item name="windowSplashScreenBackground">#000000</item>
+                  <item name="windowSplashScreenAnimatedIcon">@drawable/agah_splash_icon_padded</item>
+                  <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+              </style>"""
+
+          for rel in [
+              "android/app/src/main/res/values/styles.xml",
+              "android/app/src/main/res/values-night/styles.xml",
+              "android/app/src/main/res/values-v31/styles.xml",
+          ]:
+              p = Path(rel)
+              if not p.exists():
+                  continue
+              text = p.read_text(encoding="utf-8")
+              if 'name="AppTheme.NoActionBarLaunch"' in text:
+                  text = re.sub(
+                      r'[ \t]*<style\s+name="AppTheme\.NoActionBarLaunch"[^>]*>.*?</style>',
+                      launch_style,
+                      text,
+                      count=1,
+                      flags=re.DOTALL,
+                  )
+              else:
+                  text = text.replace("</resources>", f"{launch_style}\n</resources>", 1)
+              p.write_text(text, encoding="utf-8")
+          PY
+
       - name: Sync Capacitor and build APK
         run: |
           npx cap sync android
