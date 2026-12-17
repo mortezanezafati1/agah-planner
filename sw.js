@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agah-planner-v2.90.1';
+const CACHE_NAME = 'agah-planner-v2.90.2';
 const ASSETS = [
   './',
   './index.html',
