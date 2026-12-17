@@ -1,20 +1,30 @@
-name: Build Android APK
+name: Build, release, and notify Agah Planner
 
 on:
   push:
     branches:
       - main
     paths:
-      - 'index.html'
-      - 'sw.js'
-      - '.github/workflows/build-apk.yml'
+      - index.html
+      - manifest.webmanifest
+      - sw.js
+      - icon-*.png
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the APK release and send update notifications
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  build-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -23,102 +33,210 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
-      - name: Prepare web assets and Capacitor 6
+      - name: Check release credentials
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          FIREBASE_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_BASE64 }}
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD FIREBASE_GOOGLE_SERVICES_JSON_BASE64 FCM_SERVICE_ACCOUNT_JSON; do
+            if [[ -z "${!name}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} )); then
+            printf 'Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
+            exit 1
+          fi
+
+      - name: Prepare Capacitor and Android release
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          FIREBASE_GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON_BASE64 }}
         run: |
           mkdir -p www
           cp index.html sw.js manifest.webmanifest icon-192.png icon-512.png www/
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/local-notifications@6
-          npx cap init "پلنر آگاه" "com.roozagahaneh.daily" --web-dir www
+          npm install --save-exact @capacitor/core@8.3.1 @capacitor/cli@8.3.1 @capacitor/android@8.3.1 @capacitor/local-notifications@8.3.1 @capacitor/browser@8.0.5 @capacitor-firebase/messaging@8.6.0
+          npx cap init "پلنر آگاه" "ir.agah.planner" --web-dir www
           npx cap add android
-
-      - name: Configure Android version, strings, permissions, and icons
-        run: |
           python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          Path("android/app/google-services.json").write_bytes(
+              base64.b64decode(os.environ["FIREBASE_GOOGLE_SERVICES_JSON_BASE64"])
+          )
+          Path("android/app/upload-key.p12").write_bytes(
+              base64.b64decode(os.environ["ANDROID_KEYSTORE_BASE64"])
+          )
+          root = Path("android/build.gradle")
+          root_text = root.read_text()
+          if "com.google.gms:google-services" not in root_text:
+              marker = "dependencies {"
+              if marker not in root_text:
+                  raise SystemExit("Could not locate dependencies block in android/build.gradle")
+              root_text = root_text.replace(marker, marker + "\n        classpath 'com.google.gms:google-services:4.4.4'", 1)
+              root.write_text(root_text)
+          app = Path("android/app/build.gradle")
+          app_text = app.read_text()
+          if "apply plugin: 'com.google.gms.google-services'" not in app_text:
+              app_text = app_text.replace(
+                  "apply plugin: 'com.android.application'",
+                  "apply plugin: 'com.android.application'\napply plugin: 'com.google.gms.google-services'",
+                  1
+              )
+          app_text = app_text.replace(
+              "android {",
+              """android {
+              signingConfigs {
+                  release {
+                      storeFile file("upload-key.p12")
+                      storeType "PKCS12"
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }""",
+              1
+          )
+          app_text = app_text.replace(
+              "versionCode 1",
+              "versionCode Integer.parseInt(System.getenv('ANDROID_VERSION_CODE'))",
+              1
+          )
+          app_text = app_text.replace(
+              'versionName "1.0"',
+              'versionName System.getenv("ANDROID_APP_VERSION")',
+              1
+          )
+          app_text = app_text.replace(
+              "buildTypes {\n        release {",
+              "buildTypes {\n        release {\n            signingConfig signingConfigs.release",
+              1
+          )
+          if "signingConfig signingConfigs.release" not in app_text:
+              raise SystemExit("Could not configure release signing in android/app/build.gradle")
+          if "ANDROID_VERSION_CODE" not in app_text or "ANDROID_APP_VERSION" not in app_text:
+              raise SystemExit("Could not set the Android version code and version name")
+          if "apply plugin: 'com.google.gms.google-services'" not in app_text:
+              raise SystemExit("Could not configure the Google Services Gradle plugin")
+          app.write_text(app_text)
+          PY
+          chmod 600 android/app/upload-key.p12
+          npx cap sync android
+          APP_VERSION="$(python3 - <<'PY'
           import re
           from pathlib import Path
-
-          # 1. Set versionCode 292 and versionName "2.90.4" in android/app/build.gradle
-          gradle_path = Path("android/app/build.gradle")
-          gradle_text = gradle_path.read_text(encoding="utf-8")
-          gradle_text = re.sub(r"versionCode\s+\d+", "versionCode 292", gradle_text, count=1)
-          gradle_text = re.sub(r'versionName\s+"[^"]*"', 'versionName "2.90.4"', gradle_text, count=1)
-          gradle_path.write_text(gradle_text, encoding="utf-8")
-
-          # 2. Set app_name and title_activity_main to پلنر آگاه in strings.xml
-          strings_path = Path("android/app/src/main/res/values/strings.xml")
-          strings_text = strings_path.read_text(encoding="utf-8")
-          strings_text = re.sub(
-              r'<string name="app_name">.*?</string>',
-              '<string name="app_name">پلنر آگاه</string>',
-              strings_text
-          )
-          strings_text = re.sub(
-              r'<string name="title_activity_main">.*?</string>',
-              '<string name="title_activity_main">پلنر آگاه</string>',
-              strings_text
-          )
-          strings_path.write_text(strings_text, encoding="utf-8")
-
-          # 3. Ensure INTERNET and POST_NOTIFICATIONS permissions in AndroidManifest.xml
-          manifest_path = Path("android/app/src/main/AndroidManifest.xml")
-          manifest_text = manifest_path.read_text(encoding="utf-8")
-          for perm in [
-              "android.permission.INTERNET",
-              "android.permission.POST_NOTIFICATIONS",
-          ]:
-              if perm not in manifest_text:
-                  manifest_text = manifest_text.replace(
-                      "<application",
-                      f'<uses-permission android:name="{perm}" />\n    <application',
-                      1
-                  )
-          manifest_path.write_text(manifest_text, encoding="utf-8")
+          text = Path("index.html").read_text()
+          match = re.search(r"APP_VERSION\s*=\s*['\"]([^'\"]+)['\"]", text)
+          if not match:
+              raise SystemExit("APP_VERSION was not found in index.html")
+          print(match.group(1))
           PY
+          )"
+          echo "ANDROID_APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "ANDROID_VERSION_CODE=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
 
-          # 4. Remove mipmap-anydpi-v26 and copy icons to mipmap-mdpi through mipmap-xxxhdpi
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi; do
-            mkdir -p "android/app/src/main/res/$dir"
-            cp icon-192.png "android/app/src/main/res/$dir/ic_launcher.png"
-            cp icon-192.png "android/app/src/main/res/$dir/ic_launcher_round.png"
-          done
-          for dir in mipmap-xxhdpi mipmap-xxxhdpi; do
-            mkdir -p "android/app/src/main/res/$dir"
-            cp icon-512.png "android/app/src/main/res/$dir/ic_launcher.png"
-            cp icon-512.png "android/app/src/main/res/$dir/ic_launcher_round.png"
-          done
+      - name: Verify release signing key
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          expected_hash="5b985055444a970896b46b820771db82d85b4ec1101a564bdcabf0f5c2797f28"
+          actual_hash="$(sha256sum android/app/upload-key.p12 | awk '{print $1}')"
+          if [[ "$actual_hash" != "$expected_hash" ]]; then
+            echo "Keystore secret does not match the local release keystore."
+            exit 1
+          fi
+          echo "Keystore file matches local release keystore."
+          if ! keytool -list -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+            echo "Keystore password did not open the PKCS12 file."
+            exit 1
+          fi
+          echo "Keystore password is valid."
+          if ! keytool -list -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "Configured key alias was not found in the keystore."
+            exit 1
+          fi
+          echo "Configured key alias is present."
+          printf 'Agah Planner signing check\n' > signing-check.txt
+          jar --create --file signing-check.jar signing-check.txt
+          jarsigner -keystore android/app/upload-key.p12 -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" signing-check.jar "$ANDROID_KEY_ALIAS"
+          echo "Signing key verified."
 
-      - name: Sync Capacitor and build APK
+      - name: Build signed APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
+          ANDROID_VERSION_CODE: ${{ env.ANDROID_VERSION_CODE }}
         run: |
           npx cap sync android
           cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../Agah_Planner.apk
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../Agah-Planner.apk
 
-      - name: Upload APK Artifact
+      - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Agah-Planner-APK-v2.90.4
-          path: Agah_Planner.apk
-          retention-days: 30
+          name: Agah-Planner-${{ env.ANDROID_APP_VERSION }}-signed-apk
+          path: Agah-Planner.apk
+          retention-days: 7
 
-      - name: Rename APK for direct download
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Agah_Planner.apk
-
-      - name: Publish public APK Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: "پلنر آگاه - آخرین نسخه"
-          make_latest: "true"
-          files: Agah_Planner.apk
+      - name: Publish APK release
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
+        run: |
+          if gh release view "v$ANDROID_APP_VERSION" >/dev/null 2>&1; then
+            echo "Release v$ANDROID_APP_VERSION already exists; skipping release creation and push notification."
+              echo "RELEASE_CREATED=false" >> "$GITHUB_ENV"
+            else
+              gh release create "v$ANDROID_APP_VERSION" Agah-Planner.apk \
+                --target "$GITHUB_SHA" \
+                --title "پلنر آگاه نسخهٔ $ANDROID_APP_VERSION" \
+                --notes "نسخهٔ جدید پلنر آگاه. برای نصب، فایل APK را دانلود و اجرا کنید."
+              echo "RELEASE_CREATED=true" >> "$GITHUB_ENV"
+            fi
+            
+      - name: Send update push to opted-in users
+        if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish)) && env.RELEASE_CREATED == 'true'
+        env:
+          FCM_SERVICE_ACCOUNT_JSON: ${{ secrets.FCM_SERVICE_ACCOUNT_JSON }}
+          ANDROID_APP_VERSION: ${{ env.ANDROID_APP_VERSION }}
+        run: |
+          npm install --no-save 'firebase-admin@^13'
+          node <<'JS'
+          const { initializeApp, cert } = require('firebase-admin/app');
+          const { getMessaging } = require('firebase-admin/messaging');
+          const serviceAccount = JSON.parse(process.env.FCM_SERVICE_ACCOUNT_JSON);
+          initializeApp({ credential: cert(serviceAccount) });
+          getMessaging().send({
+            topic: 'agah-planner-updates',
+            notification: {
+              title: 'پلنر آگاه به‌روزرسانی شد',
+              body: 'نسخهٔ ' + process.env.ANDROID_APP_VERSION + ' آمادهٔ دانلود است.'
+            },
+            data: {
+              version: process.env.ANDROID_APP_VERSION,
+              url: 'https://github.com/mortezanezafati1/agah-planner/releases/latest/download/Agah-Planner.apk'
+            }
+          }).then(() => process.exit(0)).catch((error) => {
+            console.error('FCM send failed:', error.message);
+            process.exit(1);
+          });
+          JS

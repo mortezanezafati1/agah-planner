@@ -10190,27 +10190,6 @@ create policy "allow_agah_sync" on public.agah_sync
             : null;
           if (!LN) return;
 
-          const perm = await LN.checkPermissions();
-          if (perm.display !== 'granted') {
-            const req = await LN.requestPermissions();
-            if (req.display !== 'granted') return;
-          }
-
-          if (!capChannelReady && typeof LN.createChannel === 'function') {
-            try {
-              await LN.createChannel({
-                id: 'agah_reminders',
-                name: 'یادآورهای پلنر آگاه',
-                description: 'اعلان زمان‌بندی‌شده فعالیت‌ها',
-                importance: 5,
-                visibility: 1,
-                sound: 'default',
-                vibration: true
-              });
-            } catch {}
-            capChannelReady = true;
-          }
-
           const pending = await LN.getPending().catch(() => ({ notifications: [] }));
           const pendingIds = (pending.notifications || []).map((n) => ({ id: n.id }));
           if (pendingIds.length) {
@@ -10238,10 +10217,30 @@ create policy "allow_agah_sync" on public.agah_sync
               extra: { actId: act.id }
             });
           }
+          if (!toSchedule.length) return;
 
-          if (toSchedule.length) {
-            await LN.schedule({ notifications: toSchedule });
+          const perm = await LN.checkPermissions();
+          if (perm.display !== 'granted') {
+            const req = await LN.requestPermissions();
+            if (req.display !== 'granted') return;
           }
+
+          if (!capChannelReady && typeof LN.createChannel === 'function') {
+            try {
+              await LN.createChannel({
+                id: 'agah_reminders',
+                name: 'یادآورهای پلنر آگاه',
+                description: 'اعلان زمان‌بندی‌شده فعالیت‌ها',
+                importance: 5,
+                visibility: 1,
+                sound: 'default',
+                vibration: true
+              });
+            } catch {}
+            capChannelReady = true;
+          }
+
+          await LN.schedule({ notifications: toSchedule });
         } catch {}
       }
 
@@ -10380,6 +10379,206 @@ create policy "allow_agah_sync" on public.agah_sync
       });
       window.addEventListener('focus', () => tickClockAndTimer());
 
+
+      const AGH_RELEASES_API = 'https://api.github.com/repos/mortezanezafati1/agah-planner/releases/latest';
+      const AGH_UPDATE_SNOOZE_KEY = 'agah_update_snooze_v1';
+      const AGH_UPDATE_CHECK_KEY = 'agah_update_checked_at_v1';
+      const AGH_PUSH_CONSENT_KEY = 'agah_update_push_consent_v1';
+      const AGH_PUSH_TOPIC = 'agah-planner-updates';
+
+      function agahIsNewerVersion(remoteVersion, localVersion) {
+        const parse = (value) => {
+          const match = String(value || '').match(/(\d+)\.(\d+)\.(\d+)/);
+          return match ? match.slice(1).map(Number) : null;
+        };
+        const remote = parse(remoteVersion), local = parse(localVersion);
+        if (!remote || !local) return false;
+        for (let i = 0; i < 3; i++) {
+          if (remote[i] !== local[i]) return remote[i] > local[i];
+        }
+        return false;
+      }
+
+      function agahOpenExternalUrl(url) {
+        const Browser = window.Capacitor?.Plugins?.Browser;
+        if (Browser && typeof Browser.open === 'function') {
+          return Browser.open({ url });
+        }
+        window.open(url, '_blank', 'noopener');
+        return Promise.resolve();
+      }
+
+      function agahShowUpdateNotice(release, apkUrl) {
+        document.getElementById('agah-update-notice')?.remove();
+        const overlay = document.createElement('div');
+        overlay.id = 'agah-update-notice';
+        overlay.dir = 'rtl';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(8,15,28,.62);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:inherit';
+        const card = document.createElement('section');
+        card.style.cssText = 'width:min(100%,480px);background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28)';
+        const title = document.createElement('h2');
+        title.textContent = 'نسخهٔ جدید پلنر آگاه آماده است';
+        title.style.cssText = 'margin:0 0 8px;font-size:18px';
+        const summary = document.createElement('p');
+        summary.textContent = 'نسخهٔ ' + release.tag_name.replace(/^v/i, '') + ' را دانلود و نصب کنید.';
+        summary.style.cssText = 'margin:0 0 10px;line-height:1.8';
+        card.append(title, summary);
+        if (release.body) {
+          const notes = document.createElement('p');
+          notes.textContent = String(release.body).replace(/\r/g, '').slice(0, 700);
+          notes.style.cssText = 'white-space:pre-wrap;max-height:120px;overflow:auto;margin:0 0 16px;color:var(--text-muted,#64748b);font-size:13px;line-height:1.7';
+          card.append(notes);
+        }
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:10px';
+        const later = document.createElement('button');
+        later.type = 'button';
+        later.textContent = 'بعداً';
+        later.style.cssText = 'flex:1;padding:12px;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:transparent;color:inherit;font:inherit';
+        later.addEventListener('click', () => {
+          localStorage.setItem(AGH_UPDATE_SNOOZE_KEY, JSON.stringify({ tag: release.tag_name, at: Date.now() }));
+          overlay.remove();
+        });
+        const download = document.createElement('button');
+        download.type = 'button';
+        download.textContent = 'دانلود نسخهٔ جدید';
+        download.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:var(--accent,#1e3a5f);color:#fff;font:inherit;font-weight:700';
+        download.addEventListener('click', async () => {
+          try { await agahOpenExternalUrl(apkUrl); }
+          catch { window.open(apkUrl, '_blank', 'noopener'); }
+        });
+        actions.append(later, download);
+        card.append(actions);
+        overlay.append(card);
+        document.body.append(overlay);
+      }
+
+      async function agahCheckForAppUpdate(force = false) {
+        try {
+          const cap = window.Capacitor;
+          if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return;
+          const now = Date.now();
+          const lastCheck = Number(localStorage.getItem(AGH_UPDATE_CHECK_KEY) || 0);
+          if (!force && now - lastCheck < 24 * 60 * 60 * 1000) return;
+          localStorage.setItem(AGH_UPDATE_CHECK_KEY, String(now));
+          const response = await fetch(AGH_RELEASES_API, {
+            cache: 'no-store',
+            headers: { Accept: 'application/vnd.github+json' }
+          });
+          if (!response.ok) return;
+          const release = await response.json();
+          if (!release || release.draft || release.prerelease || !agahIsNewerVersion(release.tag_name, APP_VERSION)) return;
+          const apk = (release.assets || []).find((asset) => asset.name === 'Agah-Planner.apk');
+          if (!apk || !apk.browser_download_url) return;
+          try {
+            const snooze = JSON.parse(localStorage.getItem(AGH_UPDATE_SNOOZE_KEY) || 'null');
+            if (snooze && snooze.tag === release.tag_name && Date.now() - Number(snooze.at) < 24 * 60 * 60 * 1000) return;
+          } catch {}
+          agahShowUpdateNotice(release, apk.browser_download_url);
+        } catch {}
+      }
+
+      function agahShowPushConsent() {
+        document.getElementById('agah-push-consent')?.remove();
+        const overlay = document.createElement('div');
+        overlay.id = 'agah-push-consent';
+        overlay.dir = 'rtl';
+        overlay.style.cssText = 'position:fixed;inset:0;z-index:2147482999;background:rgba(8,15,28,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:inherit';
+        const card = document.createElement('section');
+        card.style.cssText = 'width:min(100%,480px);background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.28)';
+        const title = document.createElement('h2');
+        title.textContent = 'از نسخه‌های تازه باخبر شوید؟';
+        title.style.cssText = 'margin:0 0 8px;font-size:18px';
+        const detail = document.createElement('p');
+        detail.textContent = 'با اجازهٔ شما، فقط هنگام انتشار نسخهٔ تازه اعلان می‌فرستیم. اگر اعلان را فعال نکنید، برنامه هنگام بازشدن نسخهٔ جدید را بررسی می‌کند.';
+        detail.style.cssText = 'margin:0 0 16px;line-height:1.8;color:var(--text-muted,#64748b)';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;gap:10px';
+        const later = document.createElement('button');
+        later.type = 'button';
+        later.textContent = 'فعلاً نه';
+        later.style.cssText = 'flex:1;padding:12px;border:1px solid var(--border,#cbd5e1);border-radius:12px;background:transparent;color:inherit;font:inherit';
+        later.addEventListener('click', () => {
+          localStorage.setItem(AGH_PUSH_CONSENT_KEY, 'declined');
+          overlay.remove();
+        });
+        const enable = document.createElement('button');
+        enable.type = 'button';
+        enable.textContent = 'فعال‌کردن اعلان‌ها';
+        enable.style.cssText = 'flex:1;padding:12px;border:0;border-radius:12px;background:var(--accent,#1e3a5f);color:#fff;font:inherit;font-weight:700';
+        enable.addEventListener('click', async () => {
+          enable.disabled = true;
+          try {
+            const messaging = window.Capacitor?.Plugins?.FirebaseMessaging;
+            if (!messaging) throw new Error('Push messaging is not configured');
+            const permission = await messaging.requestPermissions();
+            if (permission.receive !== 'granted') {
+              localStorage.setItem(AGH_PUSH_CONSENT_KEY, 'denied');
+              overlay.remove();
+              return;
+            }
+            if (typeof messaging.createChannel === 'function') {
+              await messaging.createChannel({
+                id: 'agah_app_updates',
+                name: 'به‌روزرسانی پلنر آگاه',
+                description: 'اعلان نسخه‌های تازهٔ برنامه',
+                importance: 4
+              }).catch(() => {});
+            }
+            await messaging.subscribeToTopic({ topic: AGH_PUSH_TOPIC });
+            localStorage.setItem(AGH_PUSH_CONSENT_KEY, 'enabled');
+            overlay.remove();
+          } catch {
+            enable.disabled = false;
+            enable.textContent = 'دوباره تلاش کنید';
+          }
+        });
+        actions.append(later, enable);
+        card.append(title, detail, actions);
+        overlay.append(card);
+        document.body.append(overlay);
+      }
+
+      async function agahConfigurePushUpdates() {
+        const cap = window.Capacitor;
+        const messaging = cap?.Plugins?.FirebaseMessaging;
+        if (!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform() || !messaging) return;
+        try {
+          await messaging.addListener('notificationActionPerformed', () => {
+            agahCheckForAppUpdate(true);
+          });
+        } catch {}
+        const consent = localStorage.getItem(AGH_PUSH_CONSENT_KEY);
+        if (consent === 'enabled') {
+          try {
+            const permission = await messaging.checkPermissions();
+            if (permission.receive === 'granted') await messaging.subscribeToTopic({ topic: AGH_PUSH_TOPIC });
+            else localStorage.setItem(AGH_PUSH_CONSENT_KEY, 'denied');
+          } catch {}
+          return;
+        }
+        if (consent === 'declined' || consent === 'denied') return;
+        const offerConsentWhenReady = () => {
+          if (document.getElementById('agah-update-notice')) {
+            setTimeout(offerConsentWhenReady, 30000);
+            return;
+          }
+          agahShowPushConsent();
+        };
+        setTimeout(offerConsentWhenReady, 12000);
+      }
+
+      function agahStartUpdateChecks() {
+        setTimeout(() => agahCheckForAppUpdate(false), 2500);
+        setInterval(() => {
+          if (document.visibilityState === 'visible') agahCheckForAppUpdate(false);
+        }, 60 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') agahCheckForAppUpdate(false);
+        });
+        agahConfigurePushUpdates();
+      }
+
       async function init() {
         try { await loadPersistedState(); } catch {}
         state.ui = state.ui || {};
@@ -10430,6 +10629,7 @@ create policy "allow_agah_sync" on public.agah_sync
         bindEvents();
         switchView('dashboard', true);
         renderAll();
+        agahStartUpdateChecks();
         initFocusMusic();
         tickClockAndTimer();
         syncAllCapacitorReminders();
